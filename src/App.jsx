@@ -130,3 +130,67 @@ function useTypewriter(text, speed = 60, startDelay = 400) {
 
   return { displayed, done };
 }
+
+/* ── Navbar ─────────────────────────────────────────────── */
+
+function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <nav
+      id="navbar"
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
+        scrolled
+          ? "bg-bg-elevated/95 backdrop-blur-md border-border-subtle"
+          : "bg-transparent border-transparent"
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Logo */}
+        <a
+          href="#home"
+          className="font-mono text-lg font-semibold text-accent-primary hover:text-accent-hover transition-colors"
+        >
+          <span className="text-text-secondary">~/ </span>nullptr
+        </a>
+
+        {/* Desktop Links */}
+        <ul className="hidden md:flex items-center gap-8">
+          {NAV_LINKS.map((link) => (
+            <li key={link.label}>
+              <a
+                href={link.href}
+                className="font-mono text-sm text-text-secondary hover:text-accent-primary transition-colors relative group"
+              >
+                <span className="text-accent-muted group-hover:text-accent-primary transition-colors">
+                  ./
+                </span>
+                {link.label}
+                <span className="absolute -bottom-1 left-0 w-0 h-px bg-accent-primary transition-all duration-300 group-hover:w-full" />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {/* Mobile Hamburger */}
+        
+      </div>
+
+      {/* Mobile Menu */}
+      <div
+        className={`md:hidden overflow-hidden transition-all duration-300 ${
+          mobileOpen ? "max-h-64 border-t border-border-subtle" : "max-h-0"
+        }`}
+      >
+        
+      </div>
+    </nav>
+  );
+}
