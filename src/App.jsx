@@ -97,3 +97,36 @@ function Cursor() {
     <span className="inline-block w-3 h-6 ml-1 bg-accent-primary align-middle animate-blink rounded-sm" />
   );
 }
+
+/* ── Typewriter Hook ────────────────────────────────────── */
+
+function useTypewriter(text, speed = 60, startDelay = 400) {
+  const [displayed, setDisplayed] = useState("");
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    let timeout;
+    let i = 0;
+    setDisplayed("");
+    setDone(false);
+
+    const startTyping = () => {
+      timeout = setInterval(() => {
+        i++;
+        setDisplayed(text.slice(0, i));
+        if (i >= text.length) {
+          clearInterval(timeout);
+          setDone(true);
+        }
+      }, speed);
+    };
+
+    const delay = setTimeout(startTyping, startDelay);
+    return () => {
+      clearTimeout(delay);
+      clearInterval(timeout);
+    };
+  }, [text, speed, startDelay]);
+
+  return { displayed, done };
+}
