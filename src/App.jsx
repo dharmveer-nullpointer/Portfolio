@@ -220,3 +220,84 @@ function Navbar() {
     </nav>
   );
 }
+
+/* ── Hero Section ───────────────────────────────────────── */
+
+function Hero() {
+  const { displayed: whoami, done: whoamiDone } = useTypewriter("$ whoami", 80, 300);
+  const { displayed: name, done: nameDone } = useTypewriter(
+    "nullptr",
+    70,
+    1200
+  );
+  const { displayed: tagline } = useTypewriter(
+    "Full-Stack Developer | MERN + Backend Systems",
+    30,
+    2200
+  );
+
+  return (
+    <section
+      id="home"
+      className="relative min-h-screen flex items-center justify-center px-6 pt-16 overflow-hidden"
+    >
+      {/* Background Grid Pattern */}
+      <div
+        className="absolute inset-0 opacity-[0.03]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(59,130,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.3) 1px, transparent 1px)",
+          backgroundSize: "60px 60px",
+        }}
+      />
+
+      {/* Radial glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent-primary/5 rounded-full blur-3xl" />
+
+      <div className="relative z-10 max-w-3xl mx-auto text-center">
+        {/* Terminal Prompt */}
+        <div className="inline-block mb-4 px-4 py-1.5 bg-bg-surface border border-border-subtle rounded-full">
+          <span className="font-mono text-sm text-success">●</span>
+          <span className="font-mono text-sm text-text-secondary ml-2">
+            system online — ready
+          </span>
+        </div>
+
+        {/* Whoami */}
+        <h1 className="font-mono text-4xl sm:text-5xl md:text-6xl font-bold text-text-primary mb-2 leading-tight">
+          <span className="text-accent-primary">{whoami}</span>
+          {!whoamiDone && <Cursor />}
+        </h1>
+
+        {/* Name */}
+        <h2 className="font-mono text-3xl sm:text-4xl md:text-5xl font-bold mb-4 leading-tight">
+          <span
+            className="bg-gradient-to-r from-accent-primary to-accent-cyan bg-clip-text text-transparent"
+          >
+            {name}
+          </span>
+          {whoamiDone && !nameDone && <Cursor />}
+        </h2>
+
+        {/* Tagline */}
+        <p className="font-mono text-base sm:text-lg text-text-secondary mb-8 h-7">
+          {tagline}
+          {nameDone && <Cursor />}
+        </p>
+
+        {/* Description */}
+        <p className="text-text-secondary text-base sm:text-lg max-w-xl mx-auto mb-10 leading-relaxed animate-fade-in" style={{ animationDelay: "3s" }}>
+          I build performant backend systems, RESTful APIs, and full-stack
+          applications. Passionate about clean architecture, developer tooling,
+          and shipping code that scales.
+        </p>
+
+        {/* CTA Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: "3.3s" }}>
+          
+          
+        </div>
+      </div>
+    </section>
+  );
+}
