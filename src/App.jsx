@@ -294,7 +294,16 @@ function Hero() {
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: "3.3s" }}>
-          
+          <a
+            href="#projects"
+            id="cta-projects"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-accent-primary text-white font-medium rounded-xl hover:bg-accent-hover transition-all duration-300 hover:shadow-[0_0_25px_rgba(59,130,246,0.4)] active:scale-95"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
+            View Projects
+          </a>
           
         </div>
       </div>
