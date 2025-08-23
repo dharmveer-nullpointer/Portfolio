@@ -319,3 +319,26 @@ function Hero() {
     </section>
   );
 }
+
+/* ── Stats Strip ────────────────────────────────────────── */
+
+function StatsStrip() {
+  return (
+    <section id="stats" className="py-16 px-6">
+      <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+        {STATS.map((stat, i) => (
+          <div
+            key={stat.label}
+            className="group bg-bg-surface border border-border-subtle rounded-xl p-6 text-center hover:border-accent-muted transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.1)] animate-slide-up"
+            style={{ animationDelay: `${0.1 * i}s` }}
+          >
+            <p className="font-mono text-2xl sm:text-3xl font-bold text-accent-primary mb-1 group-hover:text-accent-hover transition-colors">
+              {stat.value}
+            </p>
+            <p className="text-sm text-text-secondary">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
