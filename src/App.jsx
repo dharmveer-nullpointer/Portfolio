@@ -342,3 +342,13 @@ function StatsStrip() {
     </section>
   );
 }
+
+/* ── Featured Projects ──────────────────────────────────── */
+
+function FeaturedProjects() {
+  return (
+    <section id="projects" className="py-20 px-6">
+      
+    </section>
+  );
+}
