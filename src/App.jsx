@@ -348,7 +348,73 @@ function StatsStrip() {
 function FeaturedProjects() {
   return (
     <section id="projects" className="py-20 px-6">
-      
+      <div className="max-w-5xl mx-auto">
+        {/* Section Header */}
+        <div className="text-center mb-14">
+          <p className="font-mono text-sm text-accent-primary mb-2">
+            <span className="text-accent-cyan">const</span> projects{" "}
+            <span className="text-accent-cyan">=</span>{" "}
+            <span className="text-warning">[</span>
+          </p>
+          <h2 className="font-mono text-3xl sm:text-4xl font-bold text-text-primary">
+            Featured Projects
+          </h2>
+        </div>
+
+        {/* Project Grid */}
+        <div className="grid md:grid-cols-3 gap-6">
+          {PROJECTS.map((project, i) => (
+            <article
+              key={project.name}
+              className="group bg-bg-surface border border-border-subtle rounded-xl p-6 flex flex-col transition-all duration-300 hover:border-accent-primary/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.12)] animate-slide-up"
+              style={{ animationDelay: `${0.15 * i}s` }}
+            >
+              {/* Project Icon */}
+              <div className="w-10 h-10 rounded-lg bg-accent-muted/50 flex items-center justify-center mb-4 group-hover:bg-accent-primary/20 transition-colors">
+                <svg className="w-5 h-5 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+                </svg>
+              </div>
+
+              {/* Name */}
+              <h3 className="font-mono text-lg font-semibold text-text-primary mb-2 group-hover:text-accent-primary transition-colors">
+                {project.name}
+              </h3>
+
+              {/* Description */}
+              <p className="text-sm text-text-secondary leading-relaxed mb-5 flex-1">
+                {project.description}
+              </p>
+
+              {/* Tech Stack Tags */}
+              <div className="flex flex-wrap gap-2 mb-5">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-mono text-xs px-2.5 py-1 bg-accent-muted/40 text-accent-hover rounded-md border border-accent-muted/60"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              {/* View Code Link */}
+              <a
+                href="#"
+                className="inline-flex items-center gap-1.5 font-mono text-sm text-accent-primary hover:text-accent-hover transition-colors group/link"
+              >
+                <span>View Code</span>
+                <svg className="w-4 h-4 transition-transform group-hover/link:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </a>
+            </article>
+          ))}
+        </div>
+
+        {/* Closing bracket */}
+        <p className="font-mono text-sm text-warning text-center mt-8">];</p>
+      </div>
     </section>
   );
 }
