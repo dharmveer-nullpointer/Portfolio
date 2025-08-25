@@ -418,3 +418,13 @@ function FeaturedProjects() {
     </section>
   );
 }
+
+/* ── Skills Section ─────────────────────────────────────── */
+
+function Skills() {
+  return (
+    <section id="skills" className="py-20 px-6 bg-bg-surface/50">
+      
+    </section>
+  );
+}
