@@ -452,3 +452,49 @@ function Skills() {
     </section>
   );
 }
+
+/* ── Footer ─────────────────────────────────────────────── */
+
+function Footer() {
+  return (
+    <footer id="contact" className="bg-bg-elevated border-t border-border-subtle py-12 px-6">
+      <div className="max-w-4xl mx-auto text-center">
+        {/* Terminal Prompt */}
+        <p className="font-mono text-sm text-text-secondary mb-6">
+          <span className="text-success">nullptr</span>
+          <span className="text-text-disabled">@</span>
+          <span className="text-accent-primary">portfolio</span>
+          <span className="text-text-disabled">:~$</span>{" "}
+          <span className="text-text-secondary">echo $CONTACT</span>
+        </p>
+
+        {/* Social Links */}
+        <div className="flex justify-center gap-4 mb-8">
+          {SOCIAL_LINKS.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              aria-label={link.label}
+              className="w-11 h-11 flex items-center justify-center rounded-xl bg-bg-surface border border-border-subtle text-text-secondary hover:text-accent-primary hover:border-accent-primary/50 hover:shadow-[0_0_15px_rgba(59,130,246,0.15)] transition-all duration-300"
+            >
+              {link.icon}
+            </a>
+          ))}
+        </div>
+
+        {/* Divider */}
+        <div className="w-16 h-px bg-border-subtle mx-auto mb-6" />
+
+        {/* Attribution */}
+        <p className="text-sm text-text-disabled">
+          Built with{" "}
+          <span className="text-accent-primary">React</span> +{" "}
+          <span className="text-accent-cyan">Tailwind CSS</span>
+        </p>
+        <p className="text-xs text-text-disabled mt-1 font-mono">
+          © {new Date().getFullYear()} nullptr. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  );
+}
