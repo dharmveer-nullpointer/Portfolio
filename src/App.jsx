@@ -424,7 +424,31 @@ function FeaturedProjects() {
 function Skills() {
   return (
     <section id="skills" className="py-20 px-6 bg-bg-surface/50">
-      
+      <div className="max-w-4xl mx-auto text-center">
+        {/* Section Header */}
+        <p className="font-mono text-sm text-accent-primary mb-2">
+          <span className="text-accent-cyan">import</span>{" "}
+          {"{ skills }"}{" "}
+          <span className="text-accent-cyan">from</span>{" "}
+          <span className="text-success">'./toolbox'</span>
+        </p>
+        <h2 className="font-mono text-3xl sm:text-4xl font-bold text-text-primary mb-12">
+          Tech Stack
+        </h2>
+
+        {/* Skill Pills */}
+        <div className="flex flex-wrap justify-center gap-3">
+          {SKILLS.map((skill, i) => (
+            <span
+              key={skill}
+              className="font-mono text-sm px-4 py-2 bg-bg-elevated border border-border-subtle rounded-xl text-text-secondary hover:text-accent-primary hover:border-accent-primary/50 hover:shadow-[0_0_15px_rgba(59,130,246,0.1)] transition-all duration-300 cursor-default animate-slide-up"
+              style={{ animationDelay: `${0.05 * i}s` }}
+            >
+              {skill}
+            </span>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
