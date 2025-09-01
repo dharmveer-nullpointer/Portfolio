@@ -3,7 +3,10 @@ import React from 'react'
 const About = () => {
   return (
     <section id="about" className="max-w-6xl mx-auto px-6 py-20">
-      
+      <div className="mb-8">
+        <span className="font-mono text-sm text-[#3B82F6]">$ about_me</span>
+        <h2 className="font-mono text-3xl text-[#E6EDF3] mt-2">About</h2>
+      </div>
 
       <div className="border border-[#3B82F6] rounded-none bg-[#0F1419] p-6">
         <p className="text-[#8B98A5] leading-relaxed">
