@@ -20,7 +20,11 @@ const Contact = () => {
             placeholder="email"
             className="bg-[#0A0E14] border border-[#1E3A5F] rounded-none px-4 py-2 font-mono text-sm text-[#E6EDF3] placeholder-[#4B5563] outline-none"
           />
-          
+          <textarea
+            placeholder="message"
+            rows={4}
+            className="bg-[#0A0E14] border border-[#1E3A5F] rounded-none px-4 py-2 font-mono text-sm text-[#E6EDF3] placeholder-[#4B5563] outline-none"
+          />
           <button className="border border-[#3B82F6] rounded-none px-5 py-2 font-mono text-sm text-[#3B82F6] w-fit">
             send -&gt;
           </button>
