@@ -21,7 +21,10 @@ const projects = [
 const Projects = () => {
   return (
     <section id="projects" className="max-w-6xl mx-auto px-6 py-20">
-      
+      <div className="mb-8">
+        <span className="font-mono text-sm text-[#3B82F6]">$ ls projects</span>
+        <h2 className="font-mono text-3xl text-[#E6EDF3] mt-2">Projects</h2>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {projects.map((p) => (
