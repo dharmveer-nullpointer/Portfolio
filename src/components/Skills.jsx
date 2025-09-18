@@ -5,7 +5,10 @@ const skills = ['React', 'Node.js', 'Express', 'MongoDB', 'Docker', 'Linux', 'C+
 const Skills = () => {
   return (
     <section id="skills" className="max-w-6xl mx-auto px-6 py-20">
-      
+      <div className="mb-8">
+        <span className="font-mono text-sm text-[#3B82F6]">$ cat skills.txt</span>
+        <h2 className="font-mono text-3xl text-[#E6EDF3] mt-2">Skills</h2>
+      </div>
 
       <div className="flex flex-wrap gap-3">
         {skills.map((skill) => (
