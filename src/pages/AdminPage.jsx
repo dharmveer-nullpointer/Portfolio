@@ -133,7 +133,28 @@ const AdminPage = () => {
       </section>
 
       {/* ── Manage Projects (full-width) ── */}
-      
+      <section className="px-20 pb-16">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-sm text-[#A8A296] mb-6">manage projects</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {dummyProjects.map((project, i) => (
+              <div key={i} className="border border-[#3A3A3A] bg-[#1A1A1A] rounded-none p-6 flex flex-col gap-4">
+                <h3 className="text-lg font-bold text-[#EDE8D0]">{project.name}</h3>
+                <p className="text-sm text-[#A8A296] leading-relaxed">{project.description}</p>
+                <div className="text-xs text-[#A8A296]">{project.tech}</div>
+                <div className="flex gap-3 mt-auto pt-4">
+                  <button className="border border-[#3A3A3A] rounded-none px-4 py-2 text-sm text-[#EDE8D0] bg-transparent cursor-pointer">
+                    Edit
+                  </button>
+                  <button className="border border-[#3A3A3A] rounded-none px-4 py-2 text-sm text-[#EDE8D0] bg-transparent cursor-pointer">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
     </div>
   )
