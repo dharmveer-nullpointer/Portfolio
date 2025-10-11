@@ -83,7 +83,77 @@ const AdminPage = () => {
       </header>
 
       {/* ── Two-Column: Add Project + Contact Messages ── */}
-      
+      <section className="px-20 pb-16">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-6">
+
+          {/* Left Column — Add Project Form */}
+          <div className="w-full md:w-1/2 border border-[#3A3A3A] bg-[#1A1A1A] p-8">
+            <h2 className="text-sm text-[#A8A296] mb-6">add project</h2>
+            <form className="flex flex-col gap-4">
+              <input
+                type="text"
+                className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none"
+                placeholder="project name"
+                name = 'name' value = {projectForm.name}
+                onChange = {handleChange}
+              />
+              <textarea
+                rows="4"
+                className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none resize-none"
+                placeholder="description"
+                name = 'discreption' value={projectForm.discreption}
+                onChange={handleChange}
+              ></textarea>
+              <input
+                type="text"
+                className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none"
+                placeholder="github link"
+                onChange={handleChange}
+                name='github' value={projectForm.github}
+              />
+              <input
+                type="text"
+                className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none"
+                placeholder="docker link"
+                onChange={handleChange}
+                name='docker' value={projectForm.docker}
+              />
+              <input
+                type="text"
+                className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none"
+                placeholder="live link"
+                onChange={handleChange}
+                name='live' value={projectForm.live}
+              />
+              <button
+                type="button"
+                className="border border-[#3A3A3A] rounded-none px-6 py-3 text-sm text-[#EDE8D0] bg-transparent cursor-pointer self-start mt-2"
+                onClick={handleSubmit}
+              >
+                Add Project
+              </button>
+            </form>
+          </div>
+
+          {/* Right Column — Contact Messages */}
+          <div className="w-full md:w-1/2 border border-[#3A3A3A] bg-[#1A1A1A] p-8">
+            <h2 className="text-sm text-[#A8A296] mb-6">contact messages</h2>
+            <div className="flex flex-col gap-4">
+              {contactMess.map((msg, i) => (
+                <div key={i} className="border border-[#3A3A3A] p-4 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-[#EDE8D0]">{msg.name}</span>
+                    <span className="text-xs text-[#A8A296]">{timeAgo(msg.createdAt)}</span>
+                  </div>
+                  <span className="text-xs text-[#A8A296]">{msg.email}</span>
+                  <p className="text-sm text-[#A8A296] leading-relaxed">{msg.message}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      </section>
 
       {/* ── Manage Projects (full-width) ── */}
       
