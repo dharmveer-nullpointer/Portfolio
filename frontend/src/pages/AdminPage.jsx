@@ -73,7 +73,14 @@ const AdminPage = () => {
     <div className="min-h-screen bg-[#121212] text-[#EDE8D0]">
 
       {/* ── Header / Topbar ── */}
-      
+      <header className="px-20 pt-10 pb-6">
+        <div className="max-w-6xl mx-auto border border-[#3A3A3A] flex items-center justify-between px-6 py-4">
+          <span className="text-sm text-[#EDE8D0]">admin panel</span>
+          <button className="border border-[#3A3A3A] rounded-none px-4 py-2 text-sm text-[#EDE8D0] bg-transparent cursor-pointer">
+            Logout
+          </button>
+        </div>
+      </header>
 
       {/* ── Two-Column: Add Project + Contact Messages ── */}
       
