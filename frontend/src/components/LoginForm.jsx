@@ -1,0 +1,48 @@
+import React, { useState } from 'react';
+
+const LoginForm = () => {
+  const [form, setForm] = useState({
+    email: '',
+    password: ''
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+  };
+  const [login, setlogin] = useState(false)
+  const handleSubmit = async (e) => {
+    let res = await fetch(`${import.meta.env.VITE_API_URL}/api/adminLogin`);
+    if (res === true) {
+      setlogin(true);
+    } else {
+      setlogin(false);
+    }
+  };
+  
+  return (
+    <div className='flex justify-center items-center h-full w-screen h-screen bg-[#1A1A1A]'>
+    <div className="w-full max-w-md border border-[#3A3A3A] bg-[#1A1A1A] p-8">
+      <h2 className="text-sm text-[#A8A296] mb-6">admin login</h2>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-[#A8A296]">email</label>
+          <input
+            onChange={handleChange}
+            type="email"
+            className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none"
+            placeholder="admin@example.com"
+            value={form.email}
+            name="email"
+            required
+          />
+        </div>
+        
+        
+      </form>
+    </div>
+    </div>
+  );
+};
+
+export default LoginForm;
