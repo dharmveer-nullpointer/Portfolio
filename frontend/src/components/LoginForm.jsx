@@ -49,7 +49,12 @@ const LoginForm = () => {
             required
           />
         </div>
-        
+        <button
+          type="submit"
+          className="border border-[#3A3A3A] rounded-none px-6 py-3 text-sm text-[#EDE8D0] bg-transparent cursor-pointer w-full mt-4 hover:bg-[#2A2A2A] transition-colors"
+        >
+          authenticate
+        </button>
       </form>
     </div>
     </div>
