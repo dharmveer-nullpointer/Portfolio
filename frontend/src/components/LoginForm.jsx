@@ -37,7 +37,18 @@ const LoginForm = () => {
             required
           />
         </div>
-        
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-[#A8A296]">password</label>
+          <input
+            onChange={handleChange}
+            type="password"
+            className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none"
+            placeholder="••••••••"
+            value={form.password}
+            name="password"
+            required
+          />
+        </div>
         
       </form>
     </div>
