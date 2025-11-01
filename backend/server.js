@@ -6,13 +6,32 @@ import { project } from './models/projectSchema.js';
 import cors from 'cors'
 
 const app = express();
-app.use(cors());
+// app.use(cors());
+// app.use(cors({
+//     origin: 'https://portfolio-2fq5ua02p-ds331048-5589s-projects.vercel.app', // your actual Vercel URL
+// }));
+
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://portfolio-2fq5ua02p-ds331048-5589s-projects.vercel.app',
+];
+
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+}));
 app.use(express.json());
 app.get('/', (req, res) => {
     res.send('Hello World!');
 });
 
 app.post('/api/contact', async (req, res) => {
+   
     try {
         console.log(req.body);
         const userContact = await contact.create({
@@ -28,11 +47,13 @@ app.post('/api/contact', async (req, res) => {
 });
 
 app.post('/api/project', async (req, res) => {
+    console.log('dhami')
     try {
         console.log(req.body);
         const projects = await project.create({
             name: req.body.name,
             discreption: req.body.discreption,
+            tech: req.body.tech,
             github: req.body.github,
             docker: req.body.docker,
             live: req.body.live,
@@ -61,6 +82,18 @@ app.get('/api/project', async (req, res) => {
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: 'failed to get projects' });
+    }
+});
+
+app.post('/api/adminLogin', async (req, res) => {
+    let emailCheck = req.body.eamil;
+    let passwordCheck = req.body.password;
+    try {
+        let isAdmin = await adminLogin.findOne({password : passwordCheck, email : emailCheck});
+        res.json(!!isAdmin);
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: 'incoreect admin login' });
     }
 });
 
