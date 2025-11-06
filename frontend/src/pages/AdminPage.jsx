@@ -1,12 +1,11 @@
 import React from 'react'
 import { useEffect, useState } from 'react'
-
-
-const AdminPage = () => {
+import LoginForm from '../components/LoginForm';
+const AdminPage = ({login}) => {
   const [contactMess, setContactMess] = useState([]);
 
   const fetchContact = async () =>{
-    let res = await fetch('http://localhost:3000/api/contact')
+    let res = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`)
     let data = await res.json();
     setContactMess(data);
   }
@@ -34,6 +33,7 @@ const AdminPage = () => {
   const [projectForm, setprojectForm] = useState({
     name : '',
     discreption : '',
+    tech : '',
     github : '',
     docker : '',
     live : ''
@@ -45,7 +45,8 @@ const AdminPage = () => {
   };
 
   const handleSubmit = async () => {
-    await fetch('http://localhost:3000/api/project', {
+    console.log('dhami')
+    await fetch(`${import.meta.env.VITE_API_URL}/api/project`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(projectForm),
@@ -53,6 +54,7 @@ const AdminPage = () => {
     setprojectForm({
       name: '',
       discreption: '',
+      tech : '',
       github: '',
       docker: '',
       live: ''
@@ -60,7 +62,7 @@ const AdminPage = () => {
     fetchProjects();
   };
   const fetchProjects = async () => {
-    let res = await fetch('http://localhost:3000/api/project')
+    let res = await fetch(`${import.meta.env.VITE_API_URL}/api/project`)
     let data = await res.json();
     setprojects(data);
   }
@@ -69,7 +71,10 @@ const AdminPage = () => {
   }, [])
   
   
-  return (
+    if (!login) {
+      return <LoginForm/>; 
+    }
+    return ( 
     <div className="min-h-screen bg-[#121212] text-[#EDE8D0]">
 
       {/* ── Header / Topbar ── */}
@@ -102,6 +107,13 @@ const AdminPage = () => {
                 className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none resize-none"
                 placeholder="description"
                 name = 'discreption' value={projectForm.discreption}
+                onChange={handleChange}
+              ></textarea>
+              <textarea
+                rows="4"
+                className="border border-[#3A3A3A] rounded-none bg-[#121212] text-[#EDE8D0] text-sm px-4 py-3 outline-none resize-none"
+                placeholder="tech"
+                name='tech' value={projectForm.tech}
                 onChange={handleChange}
               ></textarea>
               <input
@@ -179,8 +191,8 @@ const AdminPage = () => {
         </div>
       </section>
 
-    </div>
-  )
+    </div>);
+
 }
 
 export default AdminPage
