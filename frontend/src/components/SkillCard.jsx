@@ -134,7 +134,12 @@ const SkillCard = ({ skill, index, isVisible }) => {
       className={`skill-card-wrapper ${isVisible ? 'skill-card-visible' : ''}`}
       style={{ transitionDelay: isVisible ? `${index * 80}ms` : '0ms' }}
     >
-      
+      <div className="skill-card">
+        <div className="skill-card-icon">
+          {toolIcons[skill.icon]}
+        </div>
+        <span className="skill-card-name">{skill.name}</span>
+      </div>
     </div>
   );
 };
