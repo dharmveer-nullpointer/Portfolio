@@ -45,7 +45,28 @@ const CodeBlock = ({ language, code }) => {
         </div>
 
         {/* Copy Button */}
-        
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label="Copy code to clipboard"
+          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded border transition-all duration-200 cursor-pointer bg-[#24283b] border-[#414868] hover:border-[#7aa2f7] text-[#c0caf5] hover:text-[#7aa2f7]"
+        >
+          {copied ? (
+            <>
+              <svg className="w-3.5 h-3.5 text-[#9ece6a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="text-[#9ece6a] font-medium">Copied!</span>
+            </>
+          ) : (
+            <>
+              <svg className="w-3.5 h-3.5 text-[#7aa2f7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* Code Area */}
