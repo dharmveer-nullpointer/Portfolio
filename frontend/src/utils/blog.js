@@ -61,3 +61,35 @@ function parsePost(rawContent, slug) {
     content,
   };
 }
+
+/**
+ * Retrieve all blog posts, deduplicated by slug, sorted newest first
+ */
+export function getAllPosts() {
+  const postMap = new Map();
+
+  for (const [path, rawModule] of Object.entries(modules)) {
+    const rawContent = typeof rawModule === 'string' ? rawModule : rawModule?.default || '';
+    if (!rawContent) continue;
+
+    // Extract slug from filename (e.g., ../../content/blog/my-post.md -> my-post)
+    const filename = path.split('/').pop() || '';
+    const slug = filename.replace(/\.(md|mdx)$/, '');
+
+    if (!slug) continue;
+
+    // Only add if not already present or replace if current is more specific
+    if (!postMap.has(slug)) {
+      postMap.set(slug, parsePost(rawContent, slug));
+    }
+  }
+
+  const posts = Array.from(postMap.values());
+
+  // Sort newest first
+  return posts.sort((a, b) => {
+    const dateA = new Date(a.date).getTime();
+    const dateB = new Date(b.date).getTime();
+    return dateB - dateA;
+  });
+}
