@@ -93,3 +93,11 @@ export function getAllPosts() {
     return dateB - dateA;
   });
 }
+
+/**
+ * Get a single post by slug
+ */
+export function getPostBySlug(slug) {
+  const posts = getAllPosts();
+  return posts.find((p) => p.slug === slug) || null;
+}
