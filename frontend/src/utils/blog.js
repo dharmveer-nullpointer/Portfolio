@@ -101,3 +101,21 @@ export function getPostBySlug(slug) {
   const posts = getAllPosts();
   return posts.find((p) => p.slug === slug) || null;
 }
+
+/**
+ * Get all unique tags with count: [{ tag: 'Docker', count: 2 }, ...]
+ */
+export function getAllTags() {
+  const posts = getAllPosts();
+  const counts = {};
+
+  posts.forEach((post) => {
+    post.tags.forEach((tag) => {
+      counts[tag] = (counts[tag] || 0) + 1;
+    });
+  });
+
+  return Object.entries(counts)
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
