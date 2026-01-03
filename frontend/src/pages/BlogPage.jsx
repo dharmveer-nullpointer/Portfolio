@@ -58,7 +58,18 @@ const BlogPage = () => {
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 md:px-8 pt-28 pb-20">
         {/* Header Section */}
-        
+        <header className="mb-12">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#7aa2f7] mb-3">
+            <span className="text-[#565f89]">//</span>
+            <span>~/blog $ ls -la posts</span>
+          </div>
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">
+            Engineering & <span className="tn-gradient-text">Architecture</span>
+          </h1>
+          <p className="text-[#a9b1d6] text-base md:text-lg max-w-2xl leading-relaxed">
+            In-depth guides, practical architectures, and lessons learned from building resilient backend systems, containerized workflows, and Linux infrastructure.
+          </p>
+        </header>
 
         {/* Search & Tag Filter Bar */}
         <section className="mb-10 space-y-6">
