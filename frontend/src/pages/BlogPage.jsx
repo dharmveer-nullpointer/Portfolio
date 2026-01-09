@@ -170,7 +170,13 @@ const BlogPage = () => {
               <p className="text-sm text-[#a9b1d6] max-w-md mx-auto mb-6">
                 No articles matched your search query or selected tag filter. Try adjusting your search keywords.
               </p>
-              
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="tn-btn-outline px-4 py-2 text-xs font-mono rounded-none cursor-pointer"
+              >
+                Clear all filters
+              </button>
             </div>
           ) : (
             filteredPosts.map((post) => (
