@@ -47,7 +47,15 @@ const BlogPostPage = () => {
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 md:px-8 pt-28 pb-20">
         {/* Back Link */}
-        
+        <div className="mb-8">
+          <Link
+            to="/blog"
+            className="inline-flex items-center gap-2 text-xs font-mono text-[#7aa2f7] hover:text-[#7dcfff] transition-colors group no-underline"
+          >
+            <span className="group-hover:-translate-x-1 transition-transform">←</span>
+            <span>Back to blog archive</span>
+          </Link>
+        </div>
 
         {/* Article Header */}
         
