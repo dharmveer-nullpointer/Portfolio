@@ -58,7 +58,44 @@ const BlogPostPage = () => {
         </div>
 
         {/* Article Header */}
-        
+        <header className="mb-10 pb-8 border-b border-[#414868]/60">
+          {/* Post Meta */}
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#565f89] mb-4">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#7aa2f7]" />
+              <time dateTime={post.date} className="text-[#a9b1d6]">
+                {formatDate(post.date)}
+              </time>
+            </div>
+            <span>·</span>
+            <span className="text-[#9aa5ce]">{post.readingTime}</span>
+          </div>
+
+          {/* Post Title */}
+          <h1 className="text-3xl md:text-5xl font-extrabold text-[#c0caf5] tracking-tight leading-tight mb-6">
+            {post.title}
+          </h1>
+
+          {/* Description Lead */}
+          {post.description && (
+            <p className="text-base md:text-lg text-[#a9b1d6] leading-relaxed mb-6 font-normal">
+              {post.description}
+            </p>
+          )}
+
+          {/* Tags */}
+          <div className="flex flex-wrap gap-2 pt-2">
+            {post.tags.map((tag) => (
+              <Link
+                key={tag}
+                to={`/blog?tag=${encodeURIComponent(tag)}`}
+                className="tn-skill-tag px-2.5 py-1 text-xs rounded-none no-underline hover:border-[#73daca]"
+              >
+                #{tag}
+              </Link>
+            ))}
+          </div>
+        </header>
 
         {/* Article Body */}
         
