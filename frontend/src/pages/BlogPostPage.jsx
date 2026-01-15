@@ -98,11 +98,178 @@ const BlogPostPage = () => {
         </header>
 
         {/* Article Body */}
-        
+        <article className="prose-container">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              code({ inline, className, children, ...props }) {
+                const match = /language-(\w+)/.exec(className || '');
+                const language = match ? match[1] : '';
+                const codeString = String(children);
+
+                // Render multiline code or designated languages inside CodeBlock
+                if (!inline && (match || codeString.includes('\n'))) {
+                  return (
+                    <CodeBlock
+                      language={language}
+                      code={codeString}
+                      {...props}
+                    />
+                  );
+                }
+
+                // Inline code styling
+                return (
+                  <code
+                    className="px-1.5 py-0.5 rounded bg-[#24283b] text-[#7dcfff] font-mono text-sm border border-[#414868]/60"
+                    {...props}
+                  >
+                    {children}
+                  </code>
+                );
+              },
+              h1({ children, ...props }) {
+                return (
+                  <h1
+                    className="text-2xl md:text-3xl font-bold text-[#c0caf5] mt-10 mb-5 tracking-tight"
+                    {...props}
+                  >
+                    {children}
+                  </h1>
+                );
+              },
+              h2({ children, ...props }) {
+                return (
+                  <h2
+                    className="text-xl md:text-2xl font-bold text-[#7aa2f7] mt-10 mb-4 pb-2 border-b border-[#414868]/60 tracking-tight flex items-center gap-2"
+                    {...props}
+                  >
+                    <span className="text-sm font-mono text-[#565f89]">#</span>
+                    <span>{children}</span>
+                  </h2>
+                );
+              },
+              h3({ children, ...props }) {
+                return (
+                  <h3
+                    className="text-lg md:text-xl font-semibold text-[#7dcfff] mt-8 mb-3 tracking-tight"
+                    {...props}
+                  >
+                    {children}
+                  </h3>
+                );
+              },
+              h4({ children, ...props }) {
+                return (
+                  <h4
+                    className="text-base md:text-lg font-semibold text-[#bb9af7] mt-6 mb-2"
+                    {...props}
+                  >
+                    {children}
+                  </h4>
+                );
+              },
+              p({ children, ...props }) {
+                return (
+                  <p
+                    className="text-[#a9b1d6] leading-relaxed mb-6 text-base"
+                    {...props}
+                  >
+                    {children}
+                  </p>
+                );
+              },
+              ul({ children, ...props }) {
+                return (
+                  <ul
+                    className="list-disc list-outside pl-6 mb-6 space-y-2 text-[#a9b1d6] marker:text-[#7aa2f7]"
+                    {...props}
+                  >
+                    {children}
+                  </ul>
+                );
+              },
+              ol({ children, ...props }) {
+                return (
+                  <ol
+                    className="list-decimal list-outside pl-6 mb-6 space-y-2 text-[#a9b1d6] marker:text-[#7dcfff] marker:font-mono"
+                    {...props}
+                  >
+                    {children}
+                  </ol>
+                );
+              },
+              li({ children, ...props }) {
+                return (
+                  <li className="leading-relaxed" {...props}>
+                    {children}
+                  </li>
+                );
+              },
+              blockquote({ children, ...props }) {
+                return (
+                  <blockquote
+                    className="border-l-4 border-[#7aa2f7] bg-[#24283b]/60 p-4 my-6 rounded-r text-[#c0caf5] italic"
+                    {...props}
+                  >
+                    {children}
+                  </blockquote>
+                );
+              },
+              a({ href, children, ...props }) {
+                const isExternal = href?.startsWith('http');
+                return (
+                  <a
+                    href={href}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                    className="text-[#7aa2f7] hover:text-[#7dcfff] underline underline-offset-4 decoration-[#7aa2f7]/50 hover:decoration-[#7dcfff] transition-colors"
+                    {...props}
+                  >
+                    {children}
+                  </a>
+                );
+              },
+              table({ children, ...props }) {
+                return (
+                  <div className="overflow-x-auto my-6 border border-[#414868] rounded">
+                    <table className="w-full text-left text-sm text-[#a9b1d6]" {...props}>
+                      {children}
+                    </table>
+                  </div>
+                );
+              },
+              thead({ children, ...props }) {
+                return (
+                  <thead className="bg-[#1f2335] text-[#c0caf5] font-mono text-xs uppercase" {...props}>
+                    {children}
+                  </thead>
+                );
+              },
+              th({ children, ...props }) {
+                return <th className="px-4 py-3 border-b border-[#414868]" {...props}>{children}</th>;
+              },
+              td({ children, ...props }) {
+                return <td className="px-4 py-3 border-b border-[#414868]/40" {...props}>{children}</td>;
+              },
+              hr({ ...props }) {
+                return <hr className="border-[#414868]/60 my-10" {...props} />;
+              },
+            }}
+          >
+            {post.content}
+          </ReactMarkdown>
+        </article>
 
         {/* Article Footer & Return Nav */}
         <div className="mt-16 pt-8 border-t border-[#414868]/60 flex flex-wrap items-center justify-between gap-4">
-          
+          <Link
+            to="/blog"
+            className="tn-btn-outline px-4 py-2 text-xs font-mono rounded-none no-underline inline-flex items-center gap-2 cursor-pointer"
+          >
+            <span>←</span>
+            <span>Back to all posts</span>
+          </Link>
 
           <div className="flex items-center gap-2 text-xs font-mono text-[#565f89]">
             <span>// end of post</span>
