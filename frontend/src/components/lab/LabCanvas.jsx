@@ -127,7 +127,15 @@ const LabCanvas = ({
             onFlowComplete={onFlowComplete}
           />
 
-          
+          <ContactShadows
+            position={[0, 0.01, 0]}
+            opacity={0.35}
+            scale={32}
+            blur={1.8}
+            far={6}
+            resolution={512}
+            color="#0F172A"
+          />
 
           {LAB_NODES.map((node) => {
             const Renderer = STATION_RENDERERS[node.id] || ApiGatewayModel;
