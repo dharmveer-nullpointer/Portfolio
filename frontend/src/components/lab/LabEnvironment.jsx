@@ -101,3 +101,91 @@ function ActiveRequestPacket({ flow, nodeMap, onStepUpdate, onComplete }) {
     </mesh>
   );
 }
+
+const LabEnvironment = ({ activeFlow, onFlowStep, onFlowComplete }) => {
+  const nodeMap = useMemo(() => {
+    const map = new Map();
+    LAB_NODES.forEach((n) => map.set(n.id, n));
+    return map;
+  }, []);
+
+  const links = useMemo(() => {
+    return CONNECTIONS.map(([fromId, toId], idx) => {
+      const from = nodeMap.get(fromId);
+      const to = nodeMap.get(toId);
+      if (!from || !to) return null;
+      return {
+        id: `${fromId}-${toId}`,
+        points: [
+          [from.position[0], 0.14, from.position[2]],
+          [to.position[0], 0.14, to.position[2]],
+        ],
+        start: from.position,
+        end: to.position,
+        offset: idx * 0.14,
+      };
+    }).filter(Boolean);
+  }, [nodeMap]);
+
+  return (
+    <group>
+      {/* Outer Ash Ground */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.06, 0]}>
+        <planeGeometry args={[120, 120]} />
+        <meshStandardMaterial color="#D8D8D8" roughness={0.95} metalness={0.05} />
+      </mesh>
+
+      {/* Raised Data-Center Floor Deck (extended for Clients -> DB) */}
+      <mesh position={[0, -0.03, 1.5]}>
+        <boxGeometry args={[15.5, 0.06, 25.0]} />
+        <meshStandardMaterial color="#CBD5E1" roughness={0.85} metalness={0.15} />
+      </mesh>
+      <mesh position={[0, -0.035, 1.5]}>
+        <boxGeometry args={[15.8, 0.05, 25.3]} />
+        <meshStandardMaterial color="#334155" roughness={0.6} metalness={0.4} />
+      </mesh>
+
+      {/* Raised-Floor Tile Grid */}
+      <gridHelper args={[15.5, 16, '#64748B', '#94A3B8']} position={[0, 0.002, 1.5]} />
+
+      {/* Recessed Floor Cable Raceways */}
+      <mesh position={[0, 0.004, 1.6]}>
+        <boxGeometry args={[0.55, 0.01, 20.0]} />
+        <meshStandardMaterial color="#1E293B" roughness={0.7} metalness={0.3} />
+      </mesh>
+      <mesh position={[2.3, 0.004, 0]}>
+        <boxGeometry args={[4.6, 0.01, 0.45]} />
+        <meshStandardMaterial color="#1E293B" roughness={0.7} metalness={0.3} />
+      </mesh>
+      <mesh position={[-2.3, 0.004, -4.0]}>
+        <boxGeometry args={[4.6, 0.01, 0.45]} />
+        <meshStandardMaterial color="#1E293B" roughness={0.7} metalness={0.3} />
+      </mesh>
+
+      {/* Station Floor Mounting Pads */}
+      {LAB_NODES.map((node) => (
+        <mesh key={node.id} position={[node.position[0], 0.006, node.position[2]]}>
+          <boxGeometry args={[2.8, 0.012, 2.8]} />
+          <meshStandardMaterial color="#94A3B8" roughness={0.75} metalness={0.25} />
+        </mesh>
+      ))}
+
+      {/* Darkened High-Contrast Connection Bus Lines & Ambient Pulses */}
+      {links.map((link) => (
+        <group key={link.id}>
+          
+          <DataPulse
+            start={link.start}
+            end={link.end}
+            offset={link.offset}
+          />
+        </group>
+      ))}
+
+      {/* Active Simulated Request Packet */}
+      
+    </group>
+  );
+};
+
+export default LabEnvironment;
