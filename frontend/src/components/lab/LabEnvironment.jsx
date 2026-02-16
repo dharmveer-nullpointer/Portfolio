@@ -173,7 +173,13 @@ const LabEnvironment = ({ activeFlow, onFlowStep, onFlowComplete }) => {
       {/* Darkened High-Contrast Connection Bus Lines & Ambient Pulses */}
       {links.map((link) => (
         <group key={link.id}>
-          
+          <Line
+            points={link.points}
+            color="#0F172A"
+            lineWidth={2.5}
+            transparent
+            opacity={0.9}
+          />
           <DataPulse
             start={link.start}
             end={link.end}
