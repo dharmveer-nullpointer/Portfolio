@@ -189,7 +189,13 @@ const LabEnvironment = ({ activeFlow, onFlowStep, onFlowComplete }) => {
       ))}
 
       {/* Active Simulated Request Packet */}
-      
+      <ActiveRequestPacket
+        key={activeFlow ? `${activeFlow.id}-${activeFlow.nonce}` : 'idle'}
+        flow={activeFlow}
+        nodeMap={nodeMap}
+        onStepUpdate={onFlowStep}
+        onComplete={onFlowComplete}
+      />
     </group>
   );
 };
