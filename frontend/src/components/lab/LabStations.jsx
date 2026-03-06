@@ -213,3 +213,81 @@ export function ServerRackModel({ active, accent }) {
     </group>
   );
 }
+
+/* ── 2. Central API Gateway (Titanium Pedestal + Cobalt Waveguides + Glass Core) ── */
+export function ApiGatewayModel({ active, accent }) {
+  const outerRingRef = useRef(null);
+  const innerRingRef = useRef(null);
+  const coreRef = useRef(null);
+
+  useFrame((_, delta) => {
+    const mult = active ? 1.8 : 0.7;
+    if (outerRingRef.current) outerRingRef.current.rotation.y += delta * 0.65 * mult;
+    if (innerRingRef.current) innerRingRef.current.rotation.z -= delta * 0.85 * mult;
+    if (coreRef.current) coreRef.current.rotation.y -= delta * 0.5 * mult;
+  });
+
+  return (
+    <group>
+      {/* Brushed aluminum & titanium octagonal base */}
+      <mesh position={[0, 0.12, 0]}>
+        <cylinderGeometry args={[1.15, 1.28, 0.24, 8]} />
+        <meshStandardMaterial color={aluminum} metalness={0.8} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 0.45, 0]}>
+        <cylinderGeometry args={[0.85, 1.02, 0.45, 8]} />
+        <meshStandardMaterial color={slateBody} metalness={0.6} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.72, 0]}>
+        <cylinderGeometry args={[0.92, 0.92, 0.08, 8]} />
+        <meshStandardMaterial color={titanium} metalness={0.75} roughness={0.28} />
+      </mesh>
+
+      {/* 4 Cobalt-blue waveguide pylons */}
+      {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((angle, idx) => (
+        <group
+          key={idx}
+          position={[Math.cos(angle) * 0.95, 0.85, Math.sin(angle) * 0.95]}
+          rotation={[0, -angle, 0]}
+        >
+          <mesh>
+            <boxGeometry args={[0.14, 0.95, 0.18]} />
+            <meshStandardMaterial color={titanium} metalness={0.7} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.5, 0]}>
+            <boxGeometry args={[0.09, 0.14, 0.09]} />
+            <meshStandardMaterial color="#0284C7" emissive="#0284C7" emissiveIntensity={active ? 1.8 : 0.8} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Central routing core */}
+      <group ref={coreRef} position={[0, 1.62, 0]}>
+        <mesh>
+          <octahedronGeometry args={[0.52, 0]} />
+          <meshStandardMaterial
+            color="#0284C7"
+            emissive={accent}
+            emissiveIntensity={active ? 1.1 : 0.45}
+            metalness={0.7}
+            roughness={0.18}
+          />
+        </mesh>
+        <mesh>
+          <octahedronGeometry args={[0.74, 0]} />
+          <meshStandardMaterial color={slateBody} wireframe />
+        </mesh>
+      </group>
+
+      {/* Dual counter-rotating telemetry rings */}
+      <mesh ref={outerRingRef} position={[0, 1.62, 0]} rotation={[0.45, 0, 0.25]}>
+        <torusGeometry args={[1.12, 0.045, 12, 40]} />
+        <meshStandardMaterial color="#0284C7" metalness={0.75} roughness={0.22} />
+      </mesh>
+      <mesh ref={innerRingRef} position={[0, 1.62, 0]} rotation={[-0.55, 0.4, 0]}>
+        <torusGeometry args={[0.92, 0.03, 10, 36]} />
+        <meshStandardMaterial color={copper} metalness={0.85} roughness={0.2} />
+      </mesh>
+    </group>
+  );
+}
