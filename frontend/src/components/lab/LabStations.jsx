@@ -291,3 +291,77 @@ export function ApiGatewayModel({ active, accent }) {
     </group>
   );
 }
+
+/* ── 3. MongoDB Cluster (Emerald-Anodized Cylinders + Copper Replication Pipes) ── */
+export function DatabaseClusterModel({ active }) {
+  const towers = [
+    { pos: [0, 0.15], height: 2.05, radius: 0.52, primary: true },
+    { pos: [-0.78, -0.65], height: 1.55, radius: 0.42, primary: false },
+    { pos: [0.78, -0.65], height: 1.55, radius: 0.42, primary: false },
+  ];
+
+  return (
+    <group>
+      {/* Brushed steel hexagonal cluster base */}
+      <mesh position={[0, 0.06, -0.25]}>
+        <cylinderGeometry args={[1.45, 1.55, 0.12, 6]} />
+        <meshStandardMaterial color={aluminum} metalness={0.78} roughness={0.28} />
+      </mesh>
+
+      {/* Copper replication bridge pipes */}
+      {[-0.4, 0.4].map((x, idx) => (
+        <mesh
+          key={idx}
+          position={[x, 0.55, -0.25]}
+          rotation={[0, idx === 0 ? -0.75 : 0.75, 0]}
+        >
+          <boxGeometry args={[0.95, 0.08, 0.1]} />
+          <meshStandardMaterial color={copper} metalness={0.85} roughness={0.22} />
+        </mesh>
+      ))}
+
+      {towers.map((t, idx) => (
+        <group key={idx} position={[t.pos[0], t.height / 2 + 0.12, t.pos[1]]}>
+          {/* Emerald-slate anodized storage cylinder */}
+          <mesh>
+            <cylinderGeometry args={[t.radius, t.radius, t.height, 24]} />
+            <meshStandardMaterial
+              color={t.primary ? '#065F46' : '#047857'}
+              metalness={0.55}
+              roughness={0.35}
+            />
+          </mesh>
+
+          {/* Top & bottom brushed aluminum collars */}
+          <mesh position={[0, t.height / 2, 0]}>
+            <cylinderGeometry args={[t.radius + 0.04, t.radius + 0.04, 0.08, 24]} />
+            <meshStandardMaterial color={aluminum} metalness={0.82} roughness={0.22} />
+          </mesh>
+
+          {/* 4 Vertical steel structural ribs */}
+          {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((ang, rIdx) => (
+            <mesh
+              key={rIdx}
+              position={[Math.cos(ang) * (t.radius + 0.02), 0, Math.sin(ang) * (t.radius + 0.02)]}
+            >
+              <boxGeometry args={[0.05, t.height - 0.1, 0.05]} />
+              <meshStandardMaterial color={titanium} metalness={0.75} roughness={0.3} />
+            </mesh>
+          ))}
+
+          {/* Glowing emerald platter rings */}
+          {[-0.45, 0, 0.45].map((ry) => (
+            <mesh key={ry} position={[0, ry, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[t.radius + 0.015, 0.025, 8, 28]} />
+              <meshStandardMaterial
+                color="#10B981"
+                emissive="#10B981"
+                emissiveIntensity={active ? 1.4 : t.primary ? 0.7 : 0.45}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
