@@ -434,3 +434,53 @@ export function CacheServerModel({ active }) {
     </group>
   );
 }
+
+/* ── 5. Load Balancer (Slate & Silver Chassis + Violet Waveguide Towers) ── */
+export function LoadBalancerModel({ active }) {
+  return (
+    <group>
+      <mesh position={[0, 0.1, 0]}>
+        <boxGeometry args={[1.85, 0.2, 1.35]} />
+        <meshStandardMaterial color={aluminum} metalness={0.78} roughness={0.28} />
+      </mesh>
+      <mesh position={[0, 0.65, 0]}>
+        <boxGeometry args={[1.65, 0.9, 1.15]} />
+        <meshStandardMaterial color={slateBody} metalness={0.55} roughness={0.38} />
+      </mesh>
+
+      {/* Side silver cooling fins */}
+      {[-0.85, 0.85].map((sx) => (
+        <mesh key={sx} position={[sx, 0.65, 0]}>
+          <boxGeometry args={[0.06, 0.7, 0.95]} />
+          <meshStandardMaterial color={aluminum} metalness={0.8} roughness={0.25} />
+        </mesh>
+      ))}
+
+      {/* Front traffic-split LED matrix */}
+      <mesh position={[0, 0.82, 0.59]}>
+        <boxGeometry args={[1.1, 0.08, 0.02]} />
+        <meshStandardMaterial color="#7C3AED" emissive="#7C3AED" emissiveIntensity={active ? 1.5 : 0.7} />
+      </mesh>
+      {[-0.42, 0, 0.42].map((lx) => (
+        <mesh key={lx} position={[lx, 0.52, 0.59]}>
+          <boxGeometry args={[0.24, 0.18, 0.02]} />
+          <meshStandardMaterial color="#10B981" emissive="#10B981" emissiveIntensity={active ? 1.4 : 0.65} />
+        </mesh>
+      ))}
+
+      {/* 3 Violet-capped distribution towers */}
+      {[-0.48, 0, 0.48].map((x) => (
+        <group key={x} position={[x, 1.4, 0]}>
+          <mesh>
+            <boxGeometry args={[0.28, 0.62, 0.28]} />
+            <meshStandardMaterial color={titanium} metalness={0.7} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.34, 0]}>
+            <boxGeometry args={[0.22, 0.09, 0.22]} />
+            <meshStandardMaterial color="#7C3AED" emissive="#7C3AED" emissiveIntensity={active ? 1.6 : 0.75} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
