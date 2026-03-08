@@ -365,3 +365,72 @@ export function DatabaseClusterModel({ active }) {
     </group>
   );
 }
+
+/* ── 4. Redis Cache Server (Crimson Heatsink Array + Brushed Steel + Turbine Fans) ── */
+export function CacheServerModel({ active }) {
+  const fan1Ref = useRef(null);
+  const fan2Ref = useRef(null);
+
+  useFrame((_, delta) => {
+    const speed = active ? 8 : 3.5;
+    if (fan1Ref.current) fan1Ref.current.rotation.z += delta * speed;
+    if (fan2Ref.current) fan2Ref.current.rotation.z -= delta * speed;
+  });
+
+  return (
+    <group>
+      <mesh position={[0, 0.1, 0]}>
+        <boxGeometry args={[1.75, 0.2, 1.25]} />
+        <meshStandardMaterial color={titanium} metalness={0.75} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 0.8, 0]}>
+        <boxGeometry args={[1.6, 1.25, 1.08]} />
+        <meshStandardMaterial color={aluminum} metalness={0.72} roughness={0.28} />
+      </mesh>
+
+      {/* Front crimson status bar */}
+      <mesh position={[0, 1.22, 0.55]}>
+        <boxGeometry args={[1.3, 0.12, 0.03]} />
+        <meshStandardMaterial color="#DC2626" emissive="#DC2626" emissiveIntensity={active ? 1.4 : 0.65} />
+      </mesh>
+
+      {/* 6 Vertical crimson-anodized DIMM heatsink banks */}
+      {[-0.55, -0.33, -0.11, 0.11, 0.33, 0.55].map((x) => (
+        <group key={x} position={[x, 1.65, 0]}>
+          <mesh>
+            <boxGeometry args={[0.12, 0.52, 0.78]} />
+            <meshStandardMaterial color="#B91C1C" metalness={0.65} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.27, 0]}>
+            <boxGeometry args={[0.08, 0.04, 0.72]} />
+            <meshStandardMaterial color={copper} metalness={0.85} roughness={0.2} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Dual front intake fans with copper hubs */}
+      {[-0.42, 0.42].map((fx, idx) => (
+        <group key={fx} position={[fx, 0.68, 0.55]}>
+          <mesh>
+            <torusGeometry args={[0.28, 0.04, 8, 24]} />
+            <meshStandardMaterial color={darkBezel} metalness={0.6} roughness={0.35} />
+          </mesh>
+          <mesh>
+            <cylinderGeometry args={[0.07, 0.07, 0.06, 16]} rotation={[Math.PI / 2, 0, 0]} />
+            <meshStandardMaterial color={copper} metalness={0.85} roughness={0.22} />
+          </mesh>
+          <group ref={idx === 0 ? fan1Ref : fan2Ref}>
+            <mesh>
+              <boxGeometry args={[0.46, 0.07, 0.03]} />
+              <meshStandardMaterial color={slateBody} metalness={0.5} roughness={0.4} />
+            </mesh>
+            <mesh rotation={[0, 0, Math.PI / 2]}>
+              <boxGeometry args={[0.46, 0.07, 0.03]} />
+              <meshStandardMaterial color={slateBody} metalness={0.5} roughness={0.4} />
+            </mesh>
+          </group>
+        </group>
+      ))}
+    </group>
+  );
+}
