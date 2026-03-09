@@ -484,3 +484,60 @@ export function LoadBalancerModel({ active }) {
     </group>
   );
 }
+
+/* ── 6. Network Connection Hub (Titanium Switch + Cyan Fiber Ports + Gold Pins) ── */
+export function NetworkHubModel({ active }) {
+  const haloRef = useRef(null);
+  useFrame((_, delta) => {
+    if (haloRef.current) haloRef.current.rotation.y += delta * (active ? 1.2 : 0.4);
+  });
+
+  return (
+    <group>
+      <mesh position={[0, 0.25, 0]}>
+        <cylinderGeometry args={[1.1, 1.25, 0.5, 6]} />
+        <meshStandardMaterial color={titanium} metalness={0.7} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.55, 0]}>
+        <cylinderGeometry args={[0.92, 0.98, 0.12, 6]} />
+        <meshStandardMaterial color={aluminum} metalness={0.82} roughness={0.22} />
+      </mesh>
+
+      {/* 6 Radial fiber-optic transceiver ports */}
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const angle = (i * Math.PI) / 3;
+        return (
+          <group
+            key={i}
+            position={[Math.cos(angle) * 0.98, 0.32, Math.sin(angle) * 0.98]}
+            rotation={[0, -angle, 0]}
+          >
+            <mesh>
+              <boxGeometry args={[0.22, 0.22, 0.28]} />
+              <meshStandardMaterial color={slateBody} metalness={0.6} roughness={0.35} />
+            </mesh>
+            <mesh position={[0.12, 0, 0]}>
+              <boxGeometry args={[0.03, 0.1, 0.14]} />
+              <meshStandardMaterial color="#0284C7" emissive="#0284C7" emissiveIntensity={active ? 1.6 : 0.75} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Central optical tower with gold collar */}
+      <mesh position={[0, 1.05, 0]}>
+        <cylinderGeometry args={[0.26, 0.34, 0.9, 16]} />
+        <meshStandardMaterial color={aluminum} metalness={0.78} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 1.55, 0]}>
+        <cylinderGeometry args={[0.18, 0.18, 0.22, 16]} />
+        <meshStandardMaterial color="#0284C7" emissive="#0284C7" emissiveIntensity={active ? 1.7 : 0.85} />
+      </mesh>
+
+      <mesh ref={haloRef} position={[0, 1.25, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.72, 0.028, 8, 32]} />
+        <meshStandardMaterial color={copper} metalness={0.85} roughness={0.2} />
+      </mesh>
+    </group>
+  );
+}
