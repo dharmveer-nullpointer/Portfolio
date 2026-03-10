@@ -541,3 +541,74 @@ export function NetworkHubModel({ active }) {
     </group>
   );
 }
+
+/* ── 7. Monitoring Terminal (Aluminum Console + Multi-Color Live Telemetry Bars) ── */
+export function MonitoringTerminalModel({ active }) {
+  const barsRef = useRef(null);
+
+  useFrame(({ clock }) => {
+    if (!barsRef.current) return;
+    const t = clock.getElapsedTime();
+    barsRef.current.children.forEach((bar, i) => {
+      const scaleY = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.2 + i * 0.9));
+      bar.scale.y = scaleY;
+    });
+  });
+
+  const barColors = ['#0284C7', '#10B981', '#0284C7', '#10B981', '#F59E0B', '#7C3AED'];
+
+  return (
+    <group>
+      {/* Brushed aluminum pedestal & desk */}
+      <mesh position={[0, 0.5, 0]}>
+        <boxGeometry args={[0.95, 1.0, 0.75]} />
+        <meshStandardMaterial color={titanium} metalness={0.7} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 1.02, 0.22]} rotation={[0.18, 0, 0]}>
+        <boxGeometry args={[1.65, 0.1, 0.65]} />
+        <meshStandardMaterial color={aluminum} metalness={0.78} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 1.08, 0.28]} rotation={[0.18, 0, 0]}>
+        <boxGeometry args={[1.15, 0.02, 0.28]} />
+        <meshStandardMaterial color={darkBezel} metalness={0.4} roughness={0.6} />
+      </mesh>
+
+      {/* Main wide telemetry display */}
+      <group position={[-0.18, 1.62, -0.05]} rotation={[-0.18, 0.08, 0]}>
+        <mesh>
+          <boxGeometry args={[1.45, 0.92, 0.07]} />
+          <meshStandardMaterial color={darkBezel} metalness={0.6} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0, 0.04]}>
+          <planeGeometry args={[1.32, 0.78]} />
+          <meshStandardMaterial color="#0F172A" />
+        </mesh>
+        {/* Multi-color live telemetry bars */}
+        <group ref={barsRef} position={[-0.42, -0.18, 0.05]}>
+          {[0, 0.16, 0.32, 0.48, 0.64, 0.8].map((bx, idx) => (
+            <mesh key={idx} position={[bx, 0.14, 0]}>
+              <boxGeometry args={[0.09, 0.42, 0.01]} />
+              <meshStandardMaterial
+                color={barColors[idx]}
+                emissive={barColors[idx]}
+                emissiveIntensity={active ? 1.6 : 0.95}
+              />
+            </mesh>
+          ))}
+        </group>
+      </group>
+
+      {/* Secondary vertical log monitor */}
+      <group position={[0.78, 1.62, 0.06]} rotation={[-0.14, -0.35, 0]}>
+        <mesh>
+          <boxGeometry args={[0.52, 0.92, 0.06]} />
+          <meshStandardMaterial color={darkBezel} metalness={0.6} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0, 0.035]}>
+          <planeGeometry args={[0.44, 0.8]} />
+          <meshStandardMaterial color="#0F172A" emissive="#7C3AED" emissiveIntensity={active ? 0.5 : 0.22} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
