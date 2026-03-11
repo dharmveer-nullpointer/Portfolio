@@ -612,3 +612,67 @@ export function MonitoringTerminalModel({ active }) {
     </group>
   );
 }
+
+/* ── 8. Security & Auth Station (Steel Vault + Indigo Pylons + Gold/Violet Core) ── */
+export function SecurityAuthModel({ active }) {
+  const outerRef = useRef(null);
+  const innerRef = useRef(null);
+
+  useFrame((_, delta) => {
+    const mult = active ? 1.8 : 0.8;
+    if (outerRef.current) outerRef.current.rotation.y += delta * 0.65 * mult;
+    if (innerRef.current) {
+      innerRef.current.rotation.y -= delta * 0.95 * mult;
+      innerRef.current.rotation.x += delta * 0.35 * mult;
+    }
+  });
+
+  return (
+    <group>
+      <mesh position={[0, 0.14, 0]}>
+        <cylinderGeometry args={[1.05, 1.18, 0.28, 8]} />
+        <meshStandardMaterial color={aluminum} metalness={0.8} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 0.45, 0]}>
+        <cylinderGeometry args={[0.78, 0.92, 0.38, 8]} />
+        <meshStandardMaterial color={slateBody} metalness={0.6} roughness={0.35} />
+      </mesh>
+
+      {/* 4 Armored indigo corner pylons */}
+      {[Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4].map((ang, idx) => (
+        <group
+          key={idx}
+          position={[Math.cos(ang) * 0.92, 0.82, Math.sin(ang) * 0.92]}
+          rotation={[0, -ang, 0]}
+        >
+          <mesh>
+            <boxGeometry args={[0.14, 1.15, 0.14]} />
+            <meshStandardMaterial color={titanium} metalness={0.75} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0.6, 0]}>
+            <boxGeometry args={[0.09, 0.12, 0.09]} />
+            <meshStandardMaterial color="#6D28D9" emissive="#6D28D9" emissiveIntensity={active ? 1.8 : 0.85} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Inner gold cryptographic prism */}
+      <mesh ref={innerRef} position={[0, 1.55, 0]}>
+        <octahedronGeometry args={[0.42, 0]} />
+        <meshStandardMaterial
+          color={copper}
+          emissive={copper}
+          emissiveIntensity={active ? 1.1 : 0.4}
+          metalness={0.85}
+          roughness={0.18}
+        />
+      </mesh>
+
+      {/* Outer violet containment shield */}
+      <mesh ref={outerRef} position={[0, 1.55, 0]}>
+        <icosahedronGeometry args={[0.72, 0]} />
+        <meshStandardMaterial color="#6D28D9" emissive="#6D28D9" emissiveIntensity={active ? 1.2 : 0.55} wireframe />
+      </mesh>
+    </group>
+  );
+}
