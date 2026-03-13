@@ -43,7 +43,34 @@ const Lab2DFallback = ({ activeSection, onReturnToLab, onInspectNodeIn3D }) => {
       </div>
 
       {/* Lab Architecture Nodes */}
-      
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold text-foreground">3D Lab Stations</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {LAB_NODES.map((node) => (
+            <button
+              key={node.id}
+              type="button"
+              onClick={() => onInspectNodeIn3D(node.id)}
+              className="text-left lab-glass rounded-lg p-4 hover:border-primary/50 transition flex flex-col justify-between gap-3 cursor-pointer"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-[11px] font-mono text-foreground-secondary">
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: node.accent }}
+                  />
+                  <span>{node.category}</span>
+                </div>
+                <h3 className="text-base font-bold text-foreground mt-1">{node.name}</h3>
+                <p className="text-xs text-foreground-secondary mt-1">{node.shortRole}</p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-primary">
+                Focus in 3D <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* About */}
       
