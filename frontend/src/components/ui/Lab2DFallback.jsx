@@ -73,7 +73,15 @@ const Lab2DFallback = ({ activeSection, onReturnToLab, onInspectNodeIn3D }) => {
       </section>
 
       {/* About */}
-      
+      <section id="about-2d" className={`lab-glass rounded-lg p-6 sm:p-8 space-y-3 ${activeSection === 'about' ? 'ring-1 ring-primary' : ''}`}>
+        <h2 className="text-xl font-bold text-foreground">About Me</h2>
+        <p className="text-xs font-mono text-primary">
+          Dharmveer Singh · Backend Developer · India
+        </p>
+        <p className="text-sm text-foreground-secondary leading-relaxed max-w-3xl">
+          I am a Computer Science student and backend developer interested in understanding how systems work internally. My focus is building APIs, database-driven applications, authentication systems, and scalable backend architectures.
+        </p>
+      </section>
 
       {/* Skills */}
       
