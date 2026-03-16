@@ -84,7 +84,19 @@ const Lab2DFallback = ({ activeSection, onReturnToLab, onInspectNodeIn3D }) => {
       </section>
 
       {/* Skills */}
-      
+      <section id="skills-2d" className={`lab-glass rounded-lg p-6 sm:p-8 space-y-4 ${activeSection === 'skills' ? 'ring-1 ring-primary' : ''}`}>
+        <h2 className="text-xl font-bold text-foreground">Core Technologies</h2>
+        <div className="flex flex-wrap gap-2.5">
+          {CORE_TECH.map((tech) => (
+            <span
+              key={tech}
+              className="px-3 py-1.5 rounded-md border border-border bg-[#05070B]/70 text-xs font-mono text-foreground"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      </section>
 
       {/* Projects */}
       
