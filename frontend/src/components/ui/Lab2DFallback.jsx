@@ -99,7 +99,17 @@ const Lab2DFallback = ({ activeSection, onReturnToLab, onInspectNodeIn3D }) => {
       </section>
 
       {/* Projects */}
-      
+      <section id="projects-2d" className={`lab-glass rounded-lg p-6 sm:p-8 space-y-3 ${activeSection === 'projects' ? 'ring-1 ring-primary' : ''}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-bold text-foreground">Projects &amp; Engineering Notes</h2>
+          <Link to="/blog" className="text-xs font-mono text-primary hover:underline inline-flex items-center gap-1">
+            Engineering Blog <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+        <p className="text-sm text-foreground-secondary">
+          Live project showcase and database-backed endpoints will be connected in Phase 2 (`/api/projects`).
+        </p>
+      </section>
 
       {/* Contact */}
       
