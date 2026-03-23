@@ -112,7 +112,33 @@ const Lab2DFallback = ({ activeSection, onReturnToLab, onInspectNodeIn3D }) => {
       </section>
 
       {/* Contact */}
-      
+      <section id="contact-2d" className={`lab-glass rounded-lg p-6 sm:p-8 space-y-3 ${activeSection === 'contact' ? 'ring-1 ring-primary' : ''}`}>
+        <h2 className="text-xl font-bold text-foreground">Contact</h2>
+        <p className="text-sm text-foreground-secondary">
+          Backend contact submission (`/api/contact`) with rate limiting and sanitization will be wired in Phase 5.
+        </p>
+        <div className="flex flex-wrap gap-4 text-xs font-mono pt-1">
+          <a href="mailto:ds331048@gmail.com" className="text-primary hover:underline">
+            ds331048@gmail.com
+          </a>
+          <a
+            href="https://github.com/dharmveer-nullptr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            github.com/dharmveer-nullptr
+          </a>
+          <a
+            href="https://www.linkedin.com/in/dharmveer-singh-34212732a/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            LinkedIn
+          </a>
+        </div>
+      </section>
     </div>
   );
 };
