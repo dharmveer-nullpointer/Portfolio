@@ -21,7 +21,14 @@ const NodeInspector = ({ node, onClose }) => {
               <h2 className="text-xl font-bold text-foreground mt-1">{node.name}</h2>
               <p className="text-xs font-mono text-foreground-secondary mt-0.5">{node.shortRole}</p>
             </div>
-            
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close inspector"
+              className="mono-btn-outline p-1.5 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="flex-1 overflow-y-auto p-5 space-y-6">
