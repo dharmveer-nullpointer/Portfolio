@@ -54,7 +54,17 @@ const NodeInspector = ({ node, onClose }) => {
                 <Layers className="w-3.5 h-3.5" />
                 <span>Engineering Concepts</span>
               </h3>
-              
+              <ul className="space-y-2">
+                {node.concepts.map((concept) => (
+                  <li
+                    key={concept}
+                    className="text-xs sm:text-sm text-foreground-secondary flex items-start gap-2"
+                  >
+                    <span className="text-foreground mt-0.5">›</span>
+                    <span>{concept}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="border border-border bg-card p-3.5 text-xs text-foreground-secondary leading-relaxed">
