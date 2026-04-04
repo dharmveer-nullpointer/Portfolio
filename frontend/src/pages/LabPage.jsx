@@ -95,7 +95,14 @@ const LabPage = () => {
               <span className="hidden sm:inline">Reset Camera</span>
             </button>
 
-            
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              aria-label="Toggle fullscreen"
+              className="hidden sm:inline-flex mono-btn-outline p-2 cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
 
             
           </div>
