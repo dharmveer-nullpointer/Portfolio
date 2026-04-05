@@ -104,7 +104,14 @@ const LabPage = () => {
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
 
-            
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              aria-label="Interaction guide"
+              className="mono-btn-outline p-2 cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </header>
