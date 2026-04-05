@@ -128,7 +128,18 @@ const LabPage = () => {
         </div>
 
         <div className="flex gap-2">
-          
+          <select
+            value={selectedFlowId}
+            onChange={(e) => setSelectedFlowId(e.target.value)}
+            aria-label="Select request endpoint"
+            className="mono-input flex-1 px-2.5 py-2 text-xs font-mono"
+          >
+            {REQUEST_FLOWS.map((flow) => (
+              <option key={flow.id} value={flow.id}>
+                {flow.label}
+              </option>
+            ))}
+          </select>
 
           <button
             type="button"
