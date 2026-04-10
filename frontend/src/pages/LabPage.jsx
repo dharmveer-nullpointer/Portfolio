@@ -182,7 +182,15 @@ const LabPage = () => {
             </div>
           }
         >
-          
+          <LabCanvas
+            selectedNodeId={selectedNodeId}
+            onSelectNode={setSelectedNodeId}
+            resetNonce={resetNonce}
+            activeFlow={activeFlow}
+            flowActiveNodeId={flowStep?.nodeId || null}
+            onFlowStep={handleFlowStep}
+            onFlowComplete={handleFlowComplete}
+          />
         </Suspense>
       </div>
 

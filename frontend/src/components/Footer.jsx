@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
@@ -19,7 +18,7 @@ const Footer = () => {
             Blog
           </Link>
           <a
-            href="https://github.com/null-ptrx"
+            href="https://github.com/dharmveer-nullptr"
             target="_blank"
             rel="noopener noreferrer"
             className="mono-link"

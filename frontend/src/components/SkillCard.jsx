@@ -1,5 +1,3 @@
-import React from 'react';
-
 /* ── Monochrome SVG icons (strokeWidth 1.5, square geometry) ── */
 const toolIcons = {
   metasploit: (

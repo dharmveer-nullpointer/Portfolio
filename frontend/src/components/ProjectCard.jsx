@@ -1,5 +1,3 @@
-import React from 'react';
-
 const ProjectCard = ({ name, discreption, tech, github, live, docker, featured = false }) => {
   return (
     <article
