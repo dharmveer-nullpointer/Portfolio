@@ -154,7 +154,13 @@ const LabPage = () => {
         {activeFlow && currentFlowNode && (
           <div className="border border-border bg-card p-2.5 text-xs font-mono space-y-1">
             <div className="flex items-center justify-between">
-              
+              <span className="text-muted-foreground">
+                {flowStep?.phase === 'response'
+                  ? 'Response ->'
+                  : flowStep?.phase === 'processing'
+                    ? 'Processing at:'
+                    : 'Request ->'}
+              </span>
               <span className="text-foreground font-semibold">{currentFlowNode.name}</span>
             </div>
           </div>
