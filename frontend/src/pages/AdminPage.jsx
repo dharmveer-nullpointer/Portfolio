@@ -1,26 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const AdminPage = () => {
   const [contactMess, setContactMess] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchContact = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`);
-      const data = await res.json();
-      setContactMess(Array.isArray(data) ? data : []);
-    } catch (e) {
-      console.error(e);
-      setContactMess([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchContact();
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`);
+        const data = await res.json();
+        if (active) setContactMess(Array.isArray(data) ? data : []);
+      } catch (e) {
+        console.error(e);
+        if (active) setContactMess([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const timeAgo = (createdAt) => {
