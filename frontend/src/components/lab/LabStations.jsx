@@ -1,5 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
+import * as THREE from 'three';
+import pcScreenVideo from '../../assets/pc-screen.mp4';
 
 const aluminum = '#CBD5E1';
 const titanium = '#64748B';
@@ -7,81 +10,531 @@ const slateBody = '#334155';
 const darkBezel = '#1E293B';
 const copper = '#D97706';
 
-/* ── 0. Client Devices (Desktop Monitor + Laptop + Mobile Phone) ── */
-export function ClientDevicesModel({ active }) {
+function createWavyHairGeometries() {
+  const geometries = [];
+
+  // 1. Wavy shoulder-length side & back strands (S-curve TubeGeometry)
+  const strandConfigs = [
+    // Left side locks (front to back)
+    { angle: Math.PI * 0.62, r: 0.225, len: 0.44, amp: 0.028, thick: 0.026, flare: 0.06 },
+    { angle: Math.PI * 0.72, r: 0.23, len: 0.48, amp: 0.032, thick: 0.03, flare: 0.075 },
+    { angle: Math.PI * 0.82, r: 0.235, len: 0.5, amp: 0.03, thick: 0.032, flare: 0.08 },
+    { angle: Math.PI * 0.92, r: 0.235, len: 0.52, amp: 0.028, thick: 0.034, flare: 0.07 },
+    // Right side locks (front to back)
+    { angle: Math.PI * 0.38, r: 0.225, len: 0.44, amp: 0.028, thick: 0.026, flare: 0.06 },
+    { angle: Math.PI * 0.28, r: 0.23, len: 0.48, amp: 0.032, thick: 0.03, flare: 0.075 },
+    { angle: Math.PI * 0.18, r: 0.235, len: 0.5, amp: 0.03, thick: 0.032, flare: 0.08 },
+    { angle: Math.PI * 0.08, r: 0.235, len: 0.52, amp: 0.028, thick: 0.034, flare: 0.07 },
+    // Back locks
+    { angle: -Math.PI * 0.1, r: 0.235, len: 0.52, amp: 0.025, thick: 0.036, flare: 0.05 },
+    { angle: -Math.PI * 0.3, r: 0.235, len: 0.52, amp: 0.025, thick: 0.036, flare: 0.05 },
+    { angle: -Math.PI * 0.5, r: 0.235, len: 0.52, amp: 0.025, thick: 0.038, flare: 0.05 },
+    { angle: -Math.PI * 0.7, r: 0.235, len: 0.52, amp: 0.025, thick: 0.036, flare: 0.05 },
+    { angle: -Math.PI * 0.9, r: 0.235, len: 0.52, amp: 0.025, thick: 0.036, flare: 0.05 },
+  ];
+
+  strandConfigs.forEach((s, idx) => {
+    const cos = Math.cos(s.angle);
+    const sin = Math.sin(s.angle);
+    const pts = [];
+    const steps = 7;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const wave = Math.sin(t * Math.PI * 3.0 + idx) * s.amp * t;
+      const outward = Math.sin(t * Math.PI * 0.85) * s.flare;
+      const rad = s.r + outward + wave * 0.4;
+      const x = cos * rad + wave * 0.6;
+      const z = sin * rad;
+      const y = 0.16 - t * s.len;
+      pts.push(new THREE.Vector3(x, y, z));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    geometries.push(new THREE.TubeGeometry(curve, 16, s.thick, 8, false));
+  });
+
+  // 2. Wispy front bangs sweeping from center part over forehead
+  const bangOffsets = [-0.11, -0.075, -0.04, -0.01, 0.02, 0.05, 0.085, 0.115];
+  bangOffsets.forEach((bx, idx) => {
+    const pts = [
+      new THREE.Vector3(bx * 0.3, 0.22, 0.04),
+      new THREE.Vector3(bx * 0.75, 0.19, 0.17),
+      new THREE.Vector3(bx * 1.0, 0.11, 0.225),
+      new THREE.Vector3(bx * 1.12 + (idx % 2 === 0 ? 0.012 : -0.012), 0.05, 0.215),
+    ];
+    const curve = new THREE.CatmullRomCurve3(pts);
+    geometries.push(new THREE.TubeGeometry(curve, 10, 0.016, 6, false));
+  });
+
+  return geometries;
+}
+
+/* ── 0. Client Workstation (PC Computer with Video + Sculpted 3D User Model) ── */
+export function ClientDevicesModel({ active, isSending = false, flowPhase = null }) {
+  const hairGeometries = useMemo(() => createWavyHairGeometries(), []);
+  const { video, videoTex } = useMemo(() => {
+    const vid = document.createElement('video');
+    vid.src = pcScreenVideo;
+    vid.loop = true;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.autoplay = true;
+    const tex = new THREE.VideoTexture(vid);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return { video: vid, videoTex: tex };
+  }, []);
+
+  const swivelRef = useRef(null);
+  const torsoRef = useRef(null);
+  const headRef = useRef(null);
+  const leftArmRef = useRef(null);
+  const rightArmRef = useRef(null);
+  const bezelMatRef = useRef(null);
+
+  useEffect(() => {
+    video.play().catch(() => {});
+    return () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      videoTex.dispose();
+    };
+  }, [video, videoTex]);
+
+  useEffect(() => {
+    return () => {
+      hairGeometries.forEach((g) => g.dispose());
+    };
+  }, [hairGeometries]);
+
+  useFrame(({ clock }, delta) => {
+    const t = clock.getElapsedTime();
+    const lookingBack = active && !isSending;
+    const lerpSpeed = Math.min(1, delta * 7);
+
+    // Swivel the entire chair + seated user 180° when interacted with
+    if (swivelRef.current) {
+      const targetSwivelY = lookingBack ? Math.PI : 0;
+      swivelRef.current.rotation.y += (targetSwivelY - swivelRef.current.rotation.y) * lerpSpeed;
+    }
+
+    if (torsoRef.current) {
+      const targetTorsoX = isSending ? -0.14 + Math.sin(t * 10) * 0.02 : Math.sin(t * 1.5) * 0.02;
+      torsoRef.current.rotation.x += (targetTorsoX - torsoRef.current.rotation.x) * lerpSpeed;
+    }
+
+    if (headRef.current) {
+      const targetHeadX = isSending ? 0.08 + Math.sin(t * 8) * 0.03 : Math.sin(t * 1.2) * 0.02;
+      const targetHeadY = lookingBack ? Math.sin(t * 1.5) * 0.06 : Math.sin(t * 0.8) * 0.04;
+      headRef.current.rotation.x += (targetHeadX - headRef.current.rotation.x) * lerpSpeed;
+      headRef.current.rotation.y += (targetHeadY - headRef.current.rotation.y) * lerpSpeed;
+    }
+
+    if (leftArmRef.current && rightArmRef.current) {
+      if (isSending) {
+        leftArmRef.current.rotation.x = -0.82 + Math.sin(t * 20) * 0.16;
+        rightArmRef.current.rotation.x = -0.82 + Math.cos(t * 20) * 0.18;
+        rightArmRef.current.rotation.z = 0;
+      } else if (lookingBack) {
+        // Friendly wave when facing back
+        leftArmRef.current.rotation.x += (-0.3 - leftArmRef.current.rotation.x) * lerpSpeed;
+        rightArmRef.current.rotation.x += (-2.2 - rightArmRef.current.rotation.x) * lerpSpeed;
+        rightArmRef.current.rotation.z = 0.25 + Math.sin(t * 8) * 0.22;
+      } else {
+        leftArmRef.current.rotation.x += (-0.48 + Math.sin(t * 1.5) * 0.03 - leftArmRef.current.rotation.x) * lerpSpeed;
+        rightArmRef.current.rotation.x += (-0.48 - Math.sin(t * 1.5) * 0.03 - rightArmRef.current.rotation.x) * lerpSpeed;
+        rightArmRef.current.rotation.z += (0 - rightArmRef.current.rotation.z) * lerpSpeed;
+      }
+    }
+
+    if (bezelMatRef.current) {
+      if (flowPhase === 'response') {
+        bezelMatRef.current.emissive.set('#10B981');
+        bezelMatRef.current.emissiveIntensity = 1.4;
+      } else if (isSending) {
+        bezelMatRef.current.emissive.set('#D94E28');
+        bezelMatRef.current.emissiveIntensity = 1.3 + Math.sin(t * 14) * 0.3;
+      } else {
+        bezelMatRef.current.emissive.set('#0284C7');
+        bezelMatRef.current.emissiveIntensity = active ? 0.85 : 0.35;
+      }
+    }
+  });
+
+  const skinColor = '#FCE5D8';
+  const hairColor = '#1A1615';
+  const hoodieColor = '#1F242D';
+
   return (
     <group>
-      {/* Client desk platform */}
+      {/* Desk platform */}
       <mesh position={[0, 0.08, 0]}>
-        <boxGeometry args={[2.6, 0.16, 1.3]} />
+        <boxGeometry args={[2.65, 0.16, 1.55]} />
         <meshStandardMaterial color={aluminum} metalness={0.75} roughness={0.28} />
       </mesh>
 
-      {/* Left: Desktop Workstation + Monitor */}
-      <group position={[-0.78, 0.16, 0]}>
-        {/* Mini tower */}
-        <mesh position={[-0.36, 0.32, -0.1]}>
-          <boxGeometry args={[0.24, 0.64, 0.55]} />
-          <meshStandardMaterial color={slateBody} metalness={0.55} roughness={0.4} />
+      {/* ── PC Computer Setup (facing the user at z = -0.25) ── */}
+      <group position={[0, 0.16, -0.25]}>
+        {/* Desk surface */}
+        <mesh position={[0, 0.62, 0.15]}>
+          <boxGeometry args={[2.1, 0.07, 0.85]} />
+          <meshStandardMaterial color="#94A3B8" metalness={0.5} roughness={0.4} />
         </mesh>
-        {/* Stand */}
-        <mesh position={[0.1, 0.18, -0.1]}>
-          <boxGeometry args={[0.08, 0.36, 0.08]} />
+        {/* Desk legs */}
+        {[-0.95, 0.95].map((lx) => (
+          <mesh key={lx} position={[lx, 0.31, 0.15]}>
+            <boxGeometry args={[0.07, 0.62, 0.7]} />
+            <meshStandardMaterial color={slateBody} metalness={0.6} roughness={0.4} />
+          </mesh>
+        ))}
+
+        {/* PC Mini Tower */}
+        <group position={[-0.72, 0.98, 0.05]}>
+          <mesh>
+            <boxGeometry args={[0.28, 0.65, 0.56]} />
+            <meshStandardMaterial color={slateBody} metalness={0.6} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0.18, 0.29]}>
+            <boxGeometry args={[0.18, 0.04, 0.02]} />
+            <meshStandardMaterial
+              color={isSending ? '#D94E28' : '#0284C7'}
+              emissive={isSending ? '#D94E28' : '#0284C7'}
+              emissiveIntensity={isSending ? 1.8 : 0.9}
+            />
+          </mesh>
+        </group>
+
+        {/* PC Monitor playing uploaded video */}
+        <mesh position={[0.12, 0.78, -0.05]}>
+          <boxGeometry args={[0.1, 0.28, 0.1]} />
           <meshStandardMaterial color={titanium} metalness={0.75} roughness={0.25} />
         </mesh>
-        {/* Monitor */}
-        <mesh position={[0.1, 0.54, -0.05]}>
-          <boxGeometry args={[0.88, 0.56, 0.05]} />
-          <meshStandardMaterial color={darkBezel} metalness={0.5} roughness={0.4} />
-        </mesh>
-        <mesh position={[0.1, 0.54, -0.02]}>
-          <planeGeometry args={[0.8, 0.48]} />
+        <mesh position={[0.12, 1.15, -0.02]}>
+          <boxGeometry args={[1.1, 0.68, 0.06]} />
           <meshStandardMaterial
-            color="#0F172A"
-            emissive="#D94E28"
-            emissiveIntensity={active ? 0.85 : 0.4}
-          />
-        </mesh>
-      </group>
-
-      {/* Center: Silver Laptop */}
-      <group position={[0.22, 0.16, 0.12]}>
-        <mesh position={[0, 0.03, 0.12]}>
-          <boxGeometry args={[0.68, 0.04, 0.46]} />
-          <meshStandardMaterial color={aluminum} metalness={0.8} roughness={0.22} />
-        </mesh>
-        <mesh position={[0, 0.25, -0.1]} rotation={[-0.22, 0, 0]}>
-          <boxGeometry args={[0.68, 0.44, 0.03]} />
-          <meshStandardMaterial color={darkBezel} metalness={0.6} roughness={0.35} />
-        </mesh>
-        <mesh position={[0, 0.25, -0.08]} rotation={[-0.22, 0, 0]}>
-          <planeGeometry args={[0.62, 0.38]} />
-          <meshStandardMaterial
-            color="#0F172A"
+            ref={bezelMatRef}
+            color={darkBezel}
             emissive="#0284C7"
-            emissiveIntensity={active ? 0.85 : 0.4}
+            emissiveIntensity={0.35}
+            metalness={0.55}
+            roughness={0.35}
           />
+        </mesh>
+        <mesh position={[0.12, 1.15, 0.015]}>
+          <planeGeometry args={[0.98, 0.56]} />
+          {videoTex ? (
+            <meshBasicMaterial map={videoTex} toneMapped={false} />
+          ) : (
+            <meshStandardMaterial color="#0F172A" />
+          )}
+        </mesh>
+
+        {/* Desk Mat, Keyboard, Mouse & Mug */}
+        <mesh position={[0.16, 0.658, 0.32]}>
+          <boxGeometry args={[0.92, 0.008, 0.32]} />
+          <meshStandardMaterial color="#1E293B" roughness={0.9} />
+        </mesh>
+        <mesh position={[0.08, 0.675, 0.33]}>
+          <boxGeometry args={[0.56, 0.03, 0.18]} />
+          <meshStandardMaterial color={darkBezel} metalness={0.4} roughness={0.6} />
+        </mesh>
+        <mesh position={[0.52, 0.675, 0.33]}>
+          <boxGeometry args={[0.09, 0.035, 0.14]} />
+          <meshStandardMaterial color={darkBezel} metalness={0.4} roughness={0.5} />
+        </mesh>
+        {/* Coffee Mug */}
+        <mesh position={[0.78, 0.72, 0.25]}>
+          <cylinderGeometry args={[0.055, 0.05, 0.13, 14]} />
+          <meshStandardMaterial color="#F8FAFC" roughness={0.35} />
         </mesh>
       </group>
 
-      {/* Right: Smartphone on Dock */}
-      <group position={[0.92, 0.16, 0.15]}>
-        <mesh position={[0, 0.04, 0]}>
-          <boxGeometry args={[0.28, 0.08, 0.28]} />
-          <meshStandardMaterial color={titanium} metalness={0.75} roughness={0.3} />
+      {/* ── Proper Ergonomic Chair + Detailed 3D User Model (seated at z = 0.56, facing -Z) ── */}
+      <group position={[0.12, 0.16, 0.56]} rotation={[0, Math.PI, 0]}>
+        {/* 5-Star Rolling Caster Base */}
+        {[0, 1, 2, 3, 4].map((i) => {
+          const ang = (i * Math.PI * 2) / 5;
+          return (
+            <group key={i} rotation={[0, ang, 0]}>
+              <mesh position={[0, 0.05, 0.14]} rotation={[0.12, 0, 0]}>
+                <boxGeometry args={[0.045, 0.035, 0.28]} />
+                <meshStandardMaterial color={aluminum} metalness={0.8} roughness={0.25} />
+              </mesh>
+              <mesh position={[0, 0.025, 0.27]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.025, 0.025, 0.03, 10]} />
+                <meshStandardMaterial color={darkBezel} roughness={0.6} />
+              </mesh>
+            </group>
+          );
+        })}
+
+        {/* Pneumatic Cylinder */}
+        <mesh position={[0, 0.25, 0]}>
+          <cylinderGeometry args={[0.038, 0.045, 0.4, 12]} />
+          <meshStandardMaterial color={titanium} metalness={0.75} roughness={0.25} />
         </mesh>
-        <mesh position={[0, 0.26, -0.02]} rotation={[-0.2, 0, 0]}>
-          <boxGeometry args={[0.22, 0.42, 0.03]} />
-          <meshStandardMaterial color={darkBezel} metalness={0.6} roughness={0.35} />
-        </mesh>
-        <mesh position={[0, 0.26, 0]} rotation={[-0.2, 0, 0]}>
-          <planeGeometry args={[0.19, 0.36]} />
-          <meshStandardMaterial
-            color="#0F172A"
-            emissive="#10B981"
-            emissiveIntensity={active ? 0.9 : 0.45}
-          />
-        </mesh>
+
+        {/* ── Swivel Upper Assembly (Seat + Backrest + User rotate together) ── */}
+        <group ref={swivelRef}>
+          <mesh position={[0, 0.43, 0]}>
+            <boxGeometry args={[0.24, 0.05, 0.26]} />
+            <meshStandardMaterial color={darkBezel} metalness={0.5} roughness={0.4} />
+          </mesh>
+
+          {/* Contoured Cushioned Seat */}
+          <mesh position={[0, 0.48, 0.02]}>
+            <boxGeometry args={[0.5, 0.08, 0.48]} />
+            <meshStandardMaterial color="#18181B" roughness={0.8} />
+          </mesh>
+
+          {/* Left & Right Armrests */}
+          {[-0.28, 0.28].map((ax) => (
+            <group key={ax} position={[ax, 0.52, 0]}>
+              <mesh position={[0, 0.1, 0]}>
+                <boxGeometry args={[0.04, 0.22, 0.05]} />
+                <meshStandardMaterial color={titanium} metalness={0.7} roughness={0.3} />
+              </mesh>
+              <mesh position={[0, 0.22, 0.04]}>
+                <boxGeometry args={[0.075, 0.035, 0.28]} />
+                <meshStandardMaterial color="#18181B" roughness={0.75} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Ergonomic Backrest Spine, Lumbar Pad & Headrest */}
+          <mesh position={[0, 0.62, -0.25]} rotation={[-0.18, 0, 0]}>
+            <boxGeometry args={[0.08, 0.36, 0.05]} />
+            <meshStandardMaterial color={aluminum} metalness={0.8} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.9, -0.26]} rotation={[-0.08, 0, 0]}>
+            <boxGeometry args={[0.46, 0.56, 0.07]} />
+            <meshStandardMaterial color="#18181B" roughness={0.82} />
+          </mesh>
+          <mesh position={[0, 0.78, -0.215]} rotation={[-0.08, 0, 0]}>
+            <boxGeometry args={[0.36, 0.16, 0.04]} />
+            <meshStandardMaterial color="#27272A" roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 1.24, -0.26]} rotation={[-0.05, 0, 0]}>
+            <boxGeometry args={[0.28, 0.14, 0.06]} />
+            <meshStandardMaterial color="#18181B" roughness={0.8} />
+          </mesh>
+
+          {/* Seated Thighs, Lower Legs & Sneakers */}
+          {[-0.12, 0.12].map((lx) => (
+            <group key={lx} position={[lx, 0, 0]}>
+              <mesh position={[0, 0.54, 0.14]} rotation={[Math.PI / 2, 0, 0]}>
+                <capsuleGeometry args={[0.072, 0.22, 6, 10]} />
+                <meshStandardMaterial color="#18181B" roughness={0.85} />
+              </mesh>
+              <mesh position={[0, 0.29, 0.29]}>
+                <capsuleGeometry args={[0.062, 0.34, 6, 10]} />
+                <meshStandardMaterial color="#18181B" roughness={0.85} />
+              </mesh>
+              {/* Sneaker + White Sole */}
+              <mesh position={[0, 0.055, 0.34]}>
+                <boxGeometry args={[0.11, 0.08, 0.2]} />
+                <meshStandardMaterial color="#27272A" roughness={0.75} />
+              </mesh>
+              <mesh position={[0, 0.015, 0.34]}>
+                <boxGeometry args={[0.115, 0.025, 0.21]} />
+                <meshStandardMaterial color="#F1F5F9" roughness={0.6} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Articulated Upper Body */}
+          <group ref={torsoRef} position={[0, 0.52, -0.02]}>
+            {/* Smooth rounded dark hoodie torso */}
+            <mesh position={[0, 0.28, 0]} scale={[1.15, 1, 0.68]}>
+              <cylinderGeometry args={[0.18, 0.21, 0.52, 16]} />
+              <meshStandardMaterial color={hoodieColor} roughness={0.85} metalness={0.08} />
+            </mesh>
+            {/* Rounded shoulders */}
+            {[-0.2, 0.2].map((sx) => (
+              <mesh key={sx} position={[sx, 0.48, 0]}>
+                <sphereGeometry args={[0.085, 12, 12]} />
+                <meshStandardMaterial color={hoodieColor} roughness={0.85} />
+              </mesh>
+            ))}
+            {/* Kangaroo Pocket & Drawstrings */}
+            <mesh position={[0, 0.15, 0.135]}>
+              <boxGeometry args={[0.26, 0.14, 0.02]} />
+              <meshStandardMaterial color="#161A22" roughness={0.9} />
+            </mesh>
+            {[-0.04, 0.04].map((dx) => (
+              <mesh key={dx} position={[dx, 0.44, 0.135]}>
+                <boxGeometry args={[0.014, 0.15, 0.01]} />
+                <meshStandardMaterial color="#E2E8F0" roughness={0.6} />
+              </mesh>
+            ))}
+            {/* Crossed V-fold Hoodie Collar (matching sculpt) */}
+            <mesh position={[-0.04, 0.54, 0.06]} rotation={[0.45, 0.25, -0.45]}>
+              <boxGeometry args={[0.24, 0.065, 0.16]} />
+              <meshStandardMaterial color={hoodieColor} roughness={0.85} />
+            </mesh>
+            <mesh position={[0.04, 0.54, 0.06]} rotation={[0.45, -0.25, 0.45]}>
+              <boxGeometry args={[0.24, 0.065, 0.16]} />
+              <meshStandardMaterial color={hoodieColor} roughness={0.85} />
+            </mesh>
+            <mesh position={[0, 0.51, -0.14]} scale={[1.15, 0.75, 0.8]}>
+              <sphereGeometry args={[0.15, 12, 12]} />
+              <meshStandardMaterial color={hoodieColor} roughness={0.88} />
+            </mesh>
+
+            {/* Left Arm + Cuff + Hand */}
+            <group ref={leftArmRef} position={[-0.25, 0.48, 0.03]}>
+              <mesh position={[0, -0.19, 0]}>
+                <capsuleGeometry args={[0.055, 0.28, 6, 10]} />
+                <meshStandardMaterial color={hoodieColor} roughness={0.85} />
+              </mesh>
+              <mesh position={[0, -0.32, 0]}>
+                <cylinderGeometry args={[0.052, 0.052, 0.04, 12]} />
+                <meshStandardMaterial color="#161A22" roughness={0.9} />
+              </mesh>
+              <mesh position={[0, -0.37, 0]}>
+                <sphereGeometry args={[0.048, 10, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.7} />
+              </mesh>
+            </group>
+
+            {/* Right Arm + Cuff + Hand */}
+            <group ref={rightArmRef} position={[0.25, 0.48, 0.03]}>
+              <mesh position={[0, -0.19, 0]}>
+                <capsuleGeometry args={[0.055, 0.28, 6, 10]} />
+                <meshStandardMaterial color={hoodieColor} roughness={0.85} />
+              </mesh>
+              <mesh position={[0, -0.32, 0]}>
+                <cylinderGeometry args={[0.052, 0.052, 0.04, 12]} />
+                <meshStandardMaterial color="#161A22" roughness={0.9} />
+              </mesh>
+              <mesh position={[0, -0.37, 0]}>
+                <sphereGeometry args={[0.048, 10, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.7} />
+              </mesh>
+            </group>
+
+            {/* Neck */}
+            <mesh position={[0, 0.62, 0]}>
+              <cylinderGeometry args={[0.062, 0.072, 0.12, 14]} />
+              <meshStandardMaterial color={skinColor} roughness={0.7} />
+            </mesh>
+
+            {/* ── Sculpted 3D Head (Eyes, Eyelashes, Nose, Lips, Round Glasses & Wavy Hair) ── */}
+            <group ref={headRef} position={[0, 0.87, 0]}>
+              {/* Sculpted heart/oval 3D skull + subtle tapered chin */}
+              <mesh scale={[0.92, 0.98, 0.94]}>
+                <sphereGeometry args={[0.215, 28, 28]} />
+                <meshStandardMaterial color={skinColor} roughness={0.62} />
+              </mesh>
+              <mesh position={[0, -0.11, 0.04]} scale={[0.68, 0.65, 0.75]}>
+                <sphereGeometry args={[0.15, 18, 18]} />
+                <meshStandardMaterial color={skinColor} roughness={0.62} />
+              </mesh>
+
+              {/* 3D Sculpted Eyes, Upper/Lower Eyelids, Eyelashes & Catchlights */}
+              {[-0.072, 0.072].map((ex, idx) => (
+                <group key={idx} position={[ex, 0.002, 0.175]}>
+                  {/* Eyeball */}
+                  <mesh scale={[1, 0.92, 0.7]}>
+                    <sphereGeometry args={[0.042, 16, 16]} />
+                    <meshStandardMaterial color="#161110" roughness={0.18} />
+                  </mesh>
+                  {/* Crisp white catchlights */}
+                  <mesh position={[-0.012, 0.014, 0.028]}>
+                    <sphereGeometry args={[0.011, 8, 8]} />
+                    <meshBasicMaterial color="#FFFFFF" />
+                  </mesh>
+                  <mesh position={[0.012, -0.012, 0.028]}>
+                    <sphereGeometry args={[0.005, 8, 8]} />
+                    <meshBasicMaterial color="#FFFFFF" />
+                  </mesh>
+                  {/* Upper Eyelid & Lash Ridge */}
+                  <mesh position={[0, 0.014, 0.008]} rotation={[0.15, 0, idx === 0 ? 0.08 : -0.08]}>
+                    <torusGeometry args={[0.042, 0.006, 8, 20, Math.PI]} />
+                    <meshStandardMaterial color="#181414" roughness={0.5} />
+                  </mesh>
+                  {/* Outer Eyelashes */}
+                  {[0.25, 0.55, 0.85].map((ang, lIdx) => (
+                    <mesh
+                      key={lIdx}
+                      position={[
+                        (idx === 0 ? -1 : 1) * (0.032 + lIdx * 0.006),
+                        0.022 + lIdx * 0.005,
+                        0.018,
+                      ]}
+                      rotation={[0, 0, (idx === 0 ? 1 : -1) * ang]}
+                    >
+                      <boxGeometry args={[0.004, 0.018, 0.004]} />
+                      <meshStandardMaterial color="#181414" />
+                    </mesh>
+                  ))}
+                  {/* Soft Rosy Blush */}
+                  <mesh position={[0, -0.048, -0.006]} scale={[1.35, 0.65, 0.35]}>
+                    <sphereGeometry args={[0.032, 10, 10]} />
+                    <meshStandardMaterial color="#F59B98" roughness={0.85} />
+                  </mesh>
+                </group>
+              ))}
+
+              {/* Sculpted 3D Nose Bridge & Tip */}
+              <mesh position={[0, -0.025, 0.205]} rotation={[-0.25, 0, 0]}>
+                <capsuleGeometry args={[0.011, 0.022, 6, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.62} />
+              </mesh>
+              <mesh position={[0, -0.042, 0.215]}>
+                <sphereGeometry args={[0.014, 10, 10]} />
+                <meshStandardMaterial color="#F5CBB8" roughness={0.62} />
+              </mesh>
+
+              {/* Sculpted 3D Upper & Lower Lips */}
+              <mesh position={[0, -0.088, 0.198]} scale={[1.35, 0.65, 0.8]}>
+                <sphereGeometry args={[0.019, 12, 12]} />
+                <meshStandardMaterial color="#D88E84" roughness={0.55} />
+              </mesh>
+              <mesh position={[0, -0.098, 0.195]} scale={[1.15, 0.6, 0.8]}>
+                <sphereGeometry args={[0.017, 12, 12]} />
+                <meshStandardMaterial color="#E29E94" roughness={0.55} />
+              </mesh>
+
+              {/* 3D Thin Round Black Glasses */}
+              {[-0.074, 0.074].map((gx, idx) => (
+                <mesh key={idx} position={[gx, -0.002, 0.214]}>
+                  <torusGeometry args={[0.068, 0.0045, 10, 32]} />
+                  <meshStandardMaterial color="#18181B" metalness={0.5} roughness={0.3} />
+                </mesh>
+              ))}
+              <mesh position={[0, 0.005, 0.218]}>
+                <boxGeometry args={[0.026, 0.005, 0.005]} />
+                <meshStandardMaterial color="#18181B" metalness={0.5} roughness={0.3} />
+              </mesh>
+              {[-0.142, 0.142].map((tx, idx) => (
+                <mesh key={idx} position={[tx, 0.005, 0.12]}>
+                  <boxGeometry args={[0.005, 0.005, 0.18]} />
+                  <meshStandardMaterial color="#18181B" metalness={0.5} roughness={0.3} />
+                </mesh>
+              ))}
+
+              {/* Hair Crown Base + Sculpted Wavy TubeGeometry Strands & Wispy Bangs */}
+              <mesh position={[0, 0.055, -0.02]} scale={[1.04, 1.02, 1.02]}>
+                <sphereGeometry args={[0.215, 22, 22]} />
+                <meshStandardMaterial color={hairColor} roughness={0.85} />
+              </mesh>
+              {hairGeometries.map((geo, idx) => (
+                <mesh key={idx} geometry={geo}>
+                  <meshStandardMaterial color={hairColor} roughness={0.82} />
+                </mesh>
+              ))}
+
+              {/* Speech Bubble when visitor interacts */}
+              {active && !isSending && (
+                <Html position={[0.3, 0.38, 0]} center distanceFactor={10} zIndexRange={[25, 0]}>
+                  <div className="pointer-events-none whitespace-nowrap bg-background border border-border px-2.5 py-1 text-xs font-mono font-semibold text-foreground">
+                    Hey!
+                  </div>
+                </Html>
+              )}
+            </group>
+          </group>
+        </group>
       </group>
     </group>
   );
