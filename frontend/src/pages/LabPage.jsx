@@ -42,7 +42,8 @@ const LabPage = () => {
     }
   };
 
-  const handleTriggerRequest = () => {
+  const handleTriggerRequest = (e) => {
+    if (e) e.preventDefault();
     const flow = REQUEST_FLOWS.find((f) => f.id === selectedFlowId);
     if (!flow) return;
     setLastCompletedFlow(null);
@@ -127,7 +128,7 @@ const LabPage = () => {
           </span>
         </div>
 
-        <div className="flex gap-2">
+        <form onSubmit={handleTriggerRequest} className="flex gap-2">
           <select
             value={selectedFlowId}
             onChange={(e) => setSelectedFlowId(e.target.value)}
@@ -142,14 +143,13 @@ const LabPage = () => {
           </select>
 
           <button
-            type="button"
-            onClick={handleTriggerRequest}
+            type="submit"
             className="mono-btn-primary px-3 py-2 text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" />
             <span>Send</span>
           </button>
-        </div>
+        </form>
 
         {activeFlow && currentFlowNode && (
           <div className="border border-border bg-card p-2.5 text-xs font-mono space-y-1">
@@ -188,6 +188,7 @@ const LabPage = () => {
             resetNonce={resetNonce}
             activeFlow={activeFlow}
             flowActiveNodeId={flowStep?.nodeId || null}
+            flowPhase={flowStep?.phase || null}
             onFlowStep={handleFlowStep}
             onFlowComplete={handleFlowComplete}
           />

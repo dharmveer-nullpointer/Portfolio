@@ -95,6 +95,7 @@ const LabCanvas = ({
   resetNonce,
   activeFlow,
   flowActiveNodeId,
+  flowPhase,
   onFlowStep,
   onFlowComplete,
 }) => {
@@ -146,7 +147,14 @@ const LabCanvas = ({
                 isSelected={selectedNodeId === node.id || flowActiveNodeId === node.id}
                 onSelect={onSelectNode}
               >
-                {(active, accent) => <Renderer active={active} accent={accent} />}
+                {(active, accent) => (
+                  <Renderer
+                    active={active}
+                    accent={accent}
+                    isSending={Boolean(activeFlow)}
+                    flowPhase={flowPhase}
+                  />
+                )}
               </LabNode>
             );
           })}
