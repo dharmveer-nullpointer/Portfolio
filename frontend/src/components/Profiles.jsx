@@ -11,3 +11,13 @@ export function GitHubIcon({ size = 21 }) {
     </svg>
   )
 }
+
+export default function Profiles() {
+  return (
+    <div className="profiles">
+      <a aria-label="GitHub" href={github} target="_blank" rel="noreferrer"><GitHubIcon /></a>
+      
+      <a aria-label="Email" href={'mailto:' + email}><Mail size={22} strokeWidth={1.8} /></a>
+    </div>
+  )
+}
