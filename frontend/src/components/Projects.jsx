@@ -56,3 +56,32 @@ function withAdditionalProjects(data) {
   }
   return projects
 }
+
+export default function Projects() {
+  const [projects, setProjects] = useState(resumeProjects)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    async function loadProjects() {
+      try {
+        const res = await fetch((import.meta.env.VITE_API_URL || '') + '/api/project', { signal: controller.signal })
+        if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return
+        const data = await res.json()
+        if (Array.isArray(data) && data.length) setProjects(withAdditionalProjects(data))
+      } catch {
+        // The resume projects remain available offline.
+      }
+    }
+    loadProjects()
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <section id="projects" className="shell page-section">
+      
+      <div className="project-grid">
+        {projects.map(project => <ProjectCard key={project._id || project.name} project={project} />)}
+      </div>
+    </section>
+  )
+}
