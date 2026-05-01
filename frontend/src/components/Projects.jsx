@@ -78,7 +78,12 @@ export default function Projects() {
 
   return (
     <section id="projects" className="shell page-section">
-      
+      <div className="section-heading">
+        <h2><span aria-hidden="true">01 /</span> Selected projects</h2>
+        <a className="text-link" href="https://github.com/null-ptrx?tab=repositories" target="_blank" rel="noreferrer">
+          View all on GitHub <ArrowUpRight size={17} />
+        </a>
+      </div>
       <div className="project-grid">
         {projects.map(project => <ProjectCard key={project._id || project.name} project={project} />)}
       </div>
