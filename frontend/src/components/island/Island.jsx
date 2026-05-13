@@ -87,7 +87,37 @@ export default function Island() {
 
   return (
     <figure className="island">
-      
+      <div className="island-frame">
+        {!ready && <img src="/island.webp" alt="A floating island with a retro terminal, a server rack and a cat under a cherry tree" />}
+        <canvas
+          ref={canvas}
+          role="slider"
+          tabIndex={ready ? 0 : -1}
+          aria-hidden={!ready}
+          aria-label="Rotate the floating server island"
+          aria-valuemin={0}
+          aria-valuemax={359}
+          aria-valuenow={angle}
+          aria-valuetext={angle + ' degrees'}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0) return
+            event.currentTarget.setPointerCapture(event.pointerId)
+            drag.current = { x: event.clientX, angle }
+          }}
+          onPointerMove={event => {
+            if (!drag.current || !event.isPrimary) return
+            turn(drag.current.angle + (drag.current.x - event.clientX) * 260 / event.currentTarget.clientWidth)
+          }}
+          onLostPointerCapture={() => { drag.current = null }}
+          onKeyDown={event => {
+            const values = { ArrowLeft: angle - 10, ArrowRight: angle + 10, ArrowUp: angle + 10, ArrowDown: angle - 10, Home: 0, End: 359 }
+            if (Object.hasOwn(values, event.key)) {
+              event.preventDefault()
+              turn(values[event.key])
+            }
+          }}
+        />
+      </div>
       {ready && (
         <figcaption>
           {angle === 0 ? (
