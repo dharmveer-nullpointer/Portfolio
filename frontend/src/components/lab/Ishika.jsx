@@ -22,3 +22,17 @@ function neckGeometry() {
     return [x,y,z+.011*Math.max(0,Math.cos(a))**3*(1-underChin)]
   })
 }
+
+function sweatshirt() {
+  return profile([
+    [.474,.146,.106,0], [.504,.183,.127,0], [.554,.18,.13,.005],
+    [.572,.19,.14,.012], [.607,.189,.139,.014], [.666,.172,.127,.012],
+    [.714,.17,.125,.014], [.783,.176,.13,.013], [.846,.18,.134,.014],
+    [.917,.184,.143,.014], [.974,.199,.126,.014], [1.005,.175,.101,.011],
+    [1.03,.131,.095,.016], [1.056,.067,.074,.02],
+  ], ([x,y,z],a) => {
+    const fold = .004*Math.cos(51*y + 1.8*Math.sin(3*a)) * Math.exp(-((y-.675)**2)/.014)
+    const neckline = .044 * MathUtils.smoothstep(y,.975,1.056) * Math.max(0,Math.cos(a))**2
+    return [x + fold*Math.sin(a), y + .008 * Math.sin(3*a+y*18) - neckline, z + .005*Math.sin(a*6+y*23) + fold*Math.cos(a)]
+  },56,62)
+}
