@@ -36,3 +36,14 @@ function sweatshirt() {
     return [x + fold*Math.sin(a), y + .008 * Math.sin(3*a+y*18) - neckline, z + .005*Math.sin(a*6+y*23) + fold*Math.cos(a)]
   },56,62)
 }
+
+function hoodieDetails() {
+  const parts = []
+  for (const s of [-1,1]) {
+    parts.push([strand([[0,1.043,-.107],[s*.114,1.03,-.047],[s*.137,1.044,.03],[s*.075,1.014,.094],[-s*.016,.982,.142]],.039,.66),'#303042'])
+    parts.push([strand([[s*.049,1.005,.137],[s*.046,.965,.15],[s*.035,.913,.16],[s*.042,.842+.019*s,.152]],.004),'#c9c2d9'])
+    parts.push([strand([[s*.093,.697,.123],[s*.107,.655,.127],[s*.14,.624,.11]],.004),'#494056'])
+  }
+  parts.push([strand([[-.17,.977,-.052],[0,.88,-.128],[.17,.977,-.052]],.055),'#211f33'])
+  return join(parts)
+}
