@@ -47,3 +47,10 @@ function hoodieDetails() {
   parts.push([strand([[-.17,.977,-.052],[0,.88,-.128],[.17,.977,-.052]],.055),'#211f33'])
   return join(parts)
 }
+
+function finger(points, radius) {
+  return join([
+    [strand(points, radius, .8, 1, 12),skin],
+    [new SphereGeometry(radius*.819,10,8).translate(...points.at(-1)),skin],
+  ])
+}
