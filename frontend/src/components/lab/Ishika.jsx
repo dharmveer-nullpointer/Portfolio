@@ -83,3 +83,10 @@ function Fingers({ side, wave, moving, greeting }) {
     </>
   )
 }
+
+function alignLimb(mesh, start, end, direction) {
+  direction.subVectors(end,start)
+  mesh.position.copy(start).lerp(end,.5)
+  mesh.scale.y = direction.length()
+  mesh.quaternion.setFromUnitVectors(up,direction.normalize())
+}
