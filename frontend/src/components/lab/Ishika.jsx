@@ -90,3 +90,50 @@ function alignLimb(mesh, start, end, direction) {
   mesh.scale.y = direction.length()
   mesh.quaternion.setFromUnitVectors(up,direction.normalize())
 }
+
+function Arm({ side: s, greeting, moving, sequence }) {
+  const upper = useRef(null), lower = useRef(null), hand = useRef(null)
+  const wave = greeting && s < 0
+  const sleeve = useMemo(() => profile([
+    [-.5,.069,.069,0],[-.41,.076,.075,0],[-.33,.071,.07,.001],[-.24,.074,.073,.003],
+    [.07,.066,.066,0],[.22,.063,.063,0],[.28,.065,.064,0],[.35,.054,.053,0],[.4,.043,.043,0],
+  ], ([x,y,z],a) => [x,y+.022*Math.sin(2*a+y*7),z]), [])
+  const joints = useMemo(() => ({
+    shoulder: new Vector3(s*.182,.941,.027),
+    elbow: new Vector3(), wrist: new Vector3(), direction: new Vector3(),
+  }),[s])
+  const pose = useRef(greeting ? 1 : 0)
+  useFrame(({clock},delta) => {
+    // Lift fingers off the keyboard before the chair turns.
+    const t = moving ? clock.elapsedTime : 0
+    const p = pose.current = moving ? MathUtils.damp(pose.current,greeting ? 1 : 0,5,delta) : Number(greeting)
+    const waveTime = sequence.current
+    const lift = MathUtils.smoothstep(waveTime, .15, .74) - MathUtils.smoothstep(waveTime, 1.67, 2.38)
+    const raise = s < 0 ? p * (moving ? lift : 1) : 0
+    const typing = (1-p) * (.005 * Math.sin(13*t+s*1.7) + .003 * Math.cos(t*21))
+    const {shoulder,elbow,wrist,direction} = joints
+    elbow.set(s*(.225 + raise*.108),.72 + .041*raise,.1 + .02*p)
+    wrist.set(s*(.112 + .05*p + .258*raise), .818 - .169*p + .36*raise + typing, .341 - .179*raise)
+    alignLimb(upper.current, shoulder, elbow, direction)
+    alignLimb(lower.current, elbow, wrist, direction)
+    hand.current.position.copy(wrist)
+    hand.current.rotation.set((1-raise)*(1.627+.043*Math.sin(t*19+s)),.08*s,raise*(.15+.25*Math.sin(waveTime*10))+.2*s*(1-p))
+  })
+  return (
+    <>
+      <group ref={upper}>
+        <mesh><cylinderGeometry args={[.071,.085,1,20]}/><meshStandardMaterial color={hoodie}/></mesh>
+        <mesh position={[0,-.485,0]} scale={[.085,.34,.085]}><sphereGeometry args={[1,18,12]}/><meshStandardMaterial color={hoodie}/></mesh>
+        <mesh position={[0,.5,0]} scale={[.071,.26,.071]}><sphereGeometry args={[1,18,12]}/><meshStandardMaterial color={hoodie}/></mesh>
+      </group>
+      <group ref={lower}>
+        <mesh geometry={sleeve}><meshStandardMaterial color={hoodie} roughness={.92}/></mesh>
+        <mesh position={[0,.43,0]}><cylinderGeometry args={[.042,.052,.21,20]}/><meshStandardMaterial color="#1a1929"/></mesh>
+      </group>
+      <group ref={hand}>
+        <mesh position={[0,.032,0]} scale={[.037,.046,.019]}><sphereGeometry args={[1,18,12]}/><meshStandardMaterial color={skin}/></mesh>
+        <Fingers side={s} wave={wave} moving={moving} greeting={greeting} />
+      </group>
+    </>
+  )
+}
