@@ -54,3 +54,32 @@ function finger(points, radius) {
     [new SphereGeometry(radius*.819,10,8).translate(...points.at(-1)),skin],
   ])
 }
+
+function Fingers({ side, wave, moving, greeting }) {
+  const joints = useRef(null)
+  const thumb = useMemo(() => finger([[-side*.018,.018,0],[-side*.041,.035,.011],[-side*.061,.057,.019]],.011), [side])
+  const fingers = useMemo(() => [.073,.08,.073,.059].map(length =>
+    finger([[0,0,0],[0,.027,0],[0,.015+length*.54,.004],[0,.015+length,.017]],.0087)
+  ), [])
+  useFrame(({clock}, delta) => {
+    const t = clock.elapsedTime
+    joints.current.children.forEach((joint, i) => {
+      // Short, staggered presses with a longer recovery between keystrokes.
+      const beat = Math.max(0, Math.cos(t*(7+i*.53) + i*2.3 + side))
+      const press = moving && !greeting ? beat**5 : 0
+      const spread = -side*(i-1.5) * (wave ? .145 : .041)
+      joint.rotation.z = MathUtils.damp(joint.rotation.z, spread, 8, delta)
+      joint.rotation.x = MathUtils.damp(joint.rotation.x, wave ? -.1 : -.09 + .15*press, 21, delta)
+    })
+  })
+  return (
+    <>
+      <mesh geometry={thumb}><meshStandardMaterial vertexColors /></mesh>
+      <group ref={joints}>
+        {fingers.map((geometry,i) => <mesh key={i} geometry={geometry} position={[side*(i-1.5)*.016,.047,0]}>
+          <meshStandardMaterial vertexColors />
+        </mesh>)}
+      </group>
+    </>
+  )
+}
