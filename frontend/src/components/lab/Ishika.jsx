@@ -137,3 +137,27 @@ function Arm({ side: s, greeting, moving, sequence }) {
     </>
   )
 }
+
+function Chair() {
+  return (
+    <>
+      {Array.from({length:5},(_,i) => (
+        <group key={i} rotation={[0,i*Math.PI*.4,0]}>
+          <mesh position={[0,.081,.138]} rotation={[.1,0,0]}>
+            <boxGeometry args={[.041,.033,.28]} /><meshStandardMaterial color="#65617c" metalness={.4} />
+          </mesh>
+          <mesh position={[0,.035,.27]} rotation={[0,0,Math.PI/2]}>
+            <cylinderGeometry args={[.033,.033,.048,16]} /><meshStandardMaterial color="#201d31" />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0,.247,0]}><cylinderGeometry args={[.032,.055,.34,18]} /><meshStandardMaterial color="#535168" /></mesh>
+      <RoundedBox args={[.511,.105,.456]} radius={.049} position={[0,.421,.014]}><meshStandardMaterial color="#6d5d96" /></RoundedBox>
+      <group position={[0,.773,-.215]} rotation={[-.13,0,0]}>
+        <RoundedBox args={[.485,.73,.105]} radius={.05}><meshStandardMaterial color="#423751" /></RoundedBox>
+        <RoundedBox args={[.433,.66,.093]} radius={.041} position={[0,0,.05]}><meshStandardMaterial color="#8071a2" /></RoundedBox>
+        {[-1,1].map(s=><RoundedBox key={s} args={[.034,.6,.1]} radius={.015} position={[s*.168,0,-.035]}><meshStandardMaterial color="#9482b9"/></RoundedBox>)}
+      </group>
+    </>
+  )
+}
