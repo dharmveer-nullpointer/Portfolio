@@ -161,3 +161,51 @@ function Chair() {
     </>
   )
 }
+
+export default function Ishika({ greeting = false, moving, detail, pixel, replay }) {
+  const torso = useMemo(() => sweatshirt(), [])
+  const trim = useMemo(() => hoodieDetails(), [])
+  const neck = useMemo(() => neckGeometry(), [])
+  const chair = useRef(null), upper = useRef(null)
+  const turn = useRef(greeting ? 1 : 0)
+  const sequence = useRef(0)
+  useLayoutEffect(() => {
+    sequence.current = 0
+  }, [greeting, replay])
+  useFrame(({clock},delta) => {
+    if (moving && detail) sequence.current = (sequence.current + Math.min(delta,.15)) % 10
+    const t = moving ? clock.elapsedTime : 0
+    const p = turn.current = moving ? MathUtils.damp(turn.current,greeting ? 1 : 0,3.4,delta) : Number(greeting)
+    chair.current.rotation.y = (1-p) * Math.PI + p * .123
+    chair.current.position.z = .525 + .195*p + Math.sin(p*Math.PI)*.12
+    upper.current.position.y = .004*Math.sin(t*2.4)
+    upper.current.rotation.x = -.016*p + .009*Math.cos(t*1.65)
+  }, -1)
+  return (
+    <group ref={chair} position={[0,.01,.525]}>
+      <Chair />
+      {[-1,1].map(s => (
+        <group key={s} position={[s*.099,0,0]}>
+          <mesh position={[0,.55,.144]} rotation={[Math.PI/2+.055,0,0]}>
+            <capsuleGeometry args={[.088,.344,8,16]}/><meshStandardMaterial color={denim}/>
+          </mesh>
+          <mesh position={[0,.311,.319]} rotation={[-.055,0,0]}>
+            <cylinderGeometry args={[.086,.056,.46,18]}/><meshStandardMaterial color={denim}/>
+          </mesh>
+          <RoundedBox args={[.128,.098,.228]} position={[0,.069,.366]} radius={.048}><meshStandardMaterial color="#927ba6" /></RoundedBox>
+          <RoundedBox args={[.131,.029,.231]} position={[0,.019,.367]} radius={.014}><meshStandardMaterial color="#efe4eb" /></RoundedBox>
+          {[.35,.374,.398].map(z => <mesh key={z} position={[0,.117,z]}><boxGeometry args={[.076,.006,.009]}/><meshStandardMaterial color="#ecedff" /></mesh>)}
+        </group>
+      ))}
+      <group ref={upper}>
+        <mesh geometry={torso}><meshStandardMaterial color={hoodie} roughness={.94} /></mesh>
+        <mesh geometry={trim}><meshStandardMaterial vertexColors /></mesh>
+        <mesh geometry={neck}><meshLambertMaterial vertexColors emissive="#897062" toneMapped={false} /></mesh>
+        <IshikaHead greeting={greeting} moving={moving} detail={detail} sequence={sequence} pixel={pixel} />
+        <Arm side={-1} greeting={greeting} moving={moving} sequence={sequence} />
+        <Arm side={1} greeting={greeting} moving={moving} sequence={sequence} />
+      </group>
+      {pixel && <PixelPortrait subject={upper} />}
+    </group>
+  )
+}
