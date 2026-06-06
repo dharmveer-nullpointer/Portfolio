@@ -37,3 +37,103 @@ function faceGeometry() {
   }
   return face
 }
+
+function hairGeometry(detail) {
+  const dark = ['#261f20','#2b2321','#211c1e','#302724','#221d1e']
+  const locks = [
+    [new SphereGeometry(1,40,28).scale(.158,.173,.15).translate(0,.041,-.032), dark[0]],
+    [new SphereGeometry(1,32,20).scale(.183,.158,.084).translate(0,-.062,-.074), dark[2]],
+  ]
+  for (const s of [-1,1]) {
+    function lock(points, width, i, depth = .82) {
+      const path = points.map(([x,y,z]) => [s*x,y,z])
+      locks.push([strand(path,width,.055,depth,detail ? 40 : 20),dark[i % dark.length]])
+      if (!detail) return
+      const ridge = path.map(([x,y,z],k) => {
+        const r = width * (1 - (k/(path.length-1))**2)
+        return [x+s*r*.35, y, z+r*depth*.94]
+      })
+      locks.push([strand(ridge,width*.044,.03,1,36),'#4b3932'])
+    }
+
+    // Shoulder-length layers, all starting at the part and curling inward at the ends.
+    for (let i=0; i<16; i++) {
+      const angle = i / 15 * 1.72
+      const x = Math.cos(angle), z = -Math.sin(angle)
+      const curl = .02*Math.cos(i*4.3+s)
+      const end = -.242 + .022*Math.sin(i*2.3+s)
+      const wave = .015*Math.sin(i*3.8+s)*z
+      lock([
+        [x*.025,.194,z*.022], [x*.102,.154,z*.129], [x*.147,.088,z*.174],
+        [x*.174,.014,z*.19], [x*(.189+curl)+wave,-.049,z*(.197+curl)],
+        [x*(.214-curl)-wave,-.107,z*(.2-curl)], [x*(.214+curl)+wave,-.154,z*(.202+curl)],
+        [x*(.216-curl)-wave,-.194,z*(.195-curl)], [x*.18+wave,end,z*.176],
+        [x*.144,end+.012,z*.155],
+      ],.045,i)
+    }
+
+    // Leave an asymmetric opening over the brows, with a swept lock beside the bridge.
+    for (let i=0; i<9; i++) {
+      const u = i/8
+      const sweep = s < 0 ? .026 : .037
+      lock([
+        [.012,.206,.018], [.025+u*.046,.19,.089-u*.025],
+        [.016+u*.092,.152,.141-u*.043],
+        [.021+u*.11,.105,.16-u*.056],
+        [sweep+u*.108,.079-u*.031,.159-u*.038],
+        [sweep+.014+u*.103,.06-u*.047,.161-u*.023],
+        [sweep+.036+u*.087,.041-u*.053,.168-u*.018],
+      ],.023+.012*u,i,.58)
+    }
+    if (s === -1) {
+      lock([[.004,.19,.08],[-.004,.145,.15],[-.002,.1,.166],[.006,.051,.171],[.029,.021,.18]],.022,1,.63)
+      lock([[.029,.153,.141],[.023,.092,.167],[.031,.057,.17],[.055,.031,.177]],.011,4)
+      lock([[.003,.16,.144],[-.012,.104,.171],[-.011,.057,.178],[.006,.021,.174]],.007,2)
+    } else {
+      lock([[.005,.178,.102],[.017,.141,.153],[.027,.094,.163],[.044,.064,.17],[.084,.034,.172]],.015,0)
+    }
+
+    // The nearer curls run in front of the temples and tuck back over the hood.
+    for (let i=0; i<13; i++) {
+      const u = i/12
+      const phase = i*2.4+s
+      const curl = .012*Math.sin(phase)
+      const x = .117+.116*u
+      const depth = .131-.164*u
+      const end = -.233+.026*Math.sin(phase*4)
+      lock([
+        [.071,.147,.097-u*.06], [.113+.027*u,.08,.128-u*.084],
+        [.137+.046*u,.021,depth*.97], [.139+.074*u,-.029,depth],
+        [x+curl,-.081,depth+.009], [x+.003-curl,-.123,depth+.015],
+        [x-.004+curl,-.164,depth+.018], [x-curl,-.202,depth+.021],
+        [x-.024,end,depth+.012], [x-.041,end+.012,depth+.024],
+      ],.027+.014*u,i)
+    }
+
+    if (!detail) continue
+    // Fine flyaways make the outline less uniform without adding more draw calls.
+    for (let i=0; i<14; i++) {
+      const phase = i*2.4+s
+      const depth = .106*Math.cos(phase)
+      const length = .384 + Math.cos(phase*2)*.042
+      const path = Array.from({length:20}, (_,j) => {
+        const t = j/19
+        const bend = Math.sin(t*22 + phase) * (.01+.013*t)
+        const x = .108+.12*Math.sin(t*2.28)+bend+.022*Math.sin(phase)
+        return [s*x, .155-length*t, depth+t*.061+.022*Math.sin(t*10+phase)]
+      })
+      locks.push([strand(path,.0018+.0006*Math.sin(i),.04,1,46),dark[i%dark.length]])
+    }
+  }
+  const hair = join(locks)
+  // A broken band of reflected light across the crown follows the direction
+  // of each lock, including when Ishika turns away from the monitor.
+  const { position, normal, color } = hair.attributes
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i)
+    const band = bell(y - .126 - .012*Math.cos(32*x) - .006*Math.sin(242*x),.012)
+    const light = band * Math.max(0,normal.getZ(i))**3
+    color.setXYZ(i,color.getX(i)+.05*light,color.getY(i)+.047*light,color.getZ(i)+.047*light)
+  }
+  return hair
+}
