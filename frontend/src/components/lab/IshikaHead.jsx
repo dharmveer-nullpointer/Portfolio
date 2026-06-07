@@ -149,3 +149,55 @@ function framesGeometry() {
   parts.push([strand([[-.018,-.008,.167],[0,-.003,.171],[.018,-.008,.167]],.0026),frame])
   return join(parts)
 }
+
+export default function IshikaHead({ greeting, moving, detail, pixel, sequence }) {
+  const head = useRef(null), hair = useRef(null)
+  const face = useMemo(() => faceGeometry(), [])
+  const curls = useMemo(() => hairGeometry(detail), [detail])
+  const glasses = useMemo(() => framesGeometry(), [])
+  const map = useMemo(() => createFaceMap(), [])
+  const last = useRef({})
+  useEffect(() => () => map.dispose(), [map])
+
+  useFrame((_,delta) => {
+    const t = sequence.current
+    const frame = Math.floor(t*24)
+    const previous = last.current
+    if (previous.frame !== frame || previous.pixel !== pixel || previous.greeting !== greeting) {
+      const pose = expression(t, greeting)
+      // The neutral holds take up much of the loop. Reuse their texture.
+      if (previous.pixel !== pixel || Object.keys(pose).some(key => previous.pose?.[key] !== pose[key])) {
+        paintFace(map,pose,pixel)
+      }
+      last.current = { frame, pixel, greeting, pose }
+    }
+    const { pose } = last.current
+
+    const yaw = greeting ? .313 - .405*pose.turn + .003*pose.gaze : 0
+    const tilt = greeting ? .014 + .032*Math.sin(t*1.36) + .052*pose.turn : .018*Math.sin(t*1.7)
+    const pitch = greeting ? -.09 - .072*pose.turn + .022*pose.smile : .105
+    const rotation = head.current.rotation
+    rotation.x = moving ? MathUtils.damp(rotation.x,pitch+.018*Math.sin(t*2),9,delta) : pitch
+    rotation.y = moving ? MathUtils.damp(rotation.y,yaw,15,delta) : yaw
+    rotation.z = moving ? MathUtils.damp(rotation.z,tilt,8,delta) : tilt
+    hair.current.rotation.z = moving ? -.013 * Math.sin(t*1.36-.7) : 0
+    hair.current.rotation.y = (rotation.y - yaw)*.43
+  })
+
+  return (
+    <group ref={head} position={[0,1.233,.045]}>
+      <mesh geometry={face}><meshBasicMaterial map={map} vertexColors toneMapped={false} /></mesh>
+      {detail && <mesh geometry={face} scale={1.019}><meshBasicMaterial color="#552d25" side={BackSide} /></mesh>}
+      <mesh ref={hair} geometry={curls}>
+        <meshStandardMaterial vertexColors color={pixel ? '#b8c4e0' : '#ffffff'} roughness={.83} />
+      </mesh>
+      <mesh geometry={glasses}><meshBasicMaterial vertexColors toneMapped={false} /></mesh>
+      {!pixel && [-1,1].map(s => (
+        <mesh key={s} position={[s*lens.x,lens.y,lens.z]} rotation={[0,s*lens.angle,0]}>
+          <circleGeometry args={[lens.radius,56]} />
+          <meshPhongMaterial color="#ffeedd" shininess={90} transparent opacity={.025} depthWrite={false}/>
+        </mesh>
+      ))}
+    </group>
+  )
+}
