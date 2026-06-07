@@ -137,3 +137,15 @@ function hairGeometry(detail) {
   }
   return hair
 }
+
+function framesGeometry() {
+  const parts = []
+  const frame = '#1d1010'
+  for (const s of [-1,1]) {
+    parts.push([new TorusGeometry(lens.radius,.00245,10,72)
+      .rotateY(s*lens.angle).translate(s*lens.x,lens.y,lens.z),frame])
+    parts.push([strand([[s*.112,-.007,.155],[s*.123,-.006,.129],[s*.134,-.003,.012]],.0023),frame])
+  }
+  parts.push([strand([[-.018,-.008,.167],[0,-.003,.171],[.018,-.008,.167]],.0026),frame])
+  return join(parts)
+}
