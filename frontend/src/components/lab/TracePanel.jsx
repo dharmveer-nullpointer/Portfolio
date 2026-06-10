@@ -28,7 +28,12 @@ function Timeline({ run, onSelect }) {
 
   return (
     <section className="trace">
-      
+      <div className="trace-header">
+        <h2>Request path</h2>
+        {done ? <button onClick={() => setTab(showResult ? 'trace' : 'result')}>
+          {showResult ? 'Show path' : 'View response'} <ChevronRight size={14} />
+        </button> : <span>{state === 'ready' ? trace.steps.length + ' steps' : phase + ' · ' + (index + 1) + '/' + trace.steps.length}</span>}
+      </div>
       {showResult ? (
         <pre className="response-body">{JSON.stringify({
           status: trace.status,
