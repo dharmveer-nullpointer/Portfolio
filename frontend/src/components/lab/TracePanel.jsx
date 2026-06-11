@@ -61,3 +61,38 @@ function Timeline({ run, onSelect }) {
     </section>
   )
 }
+
+export default function TracePanel({ run, act, speed, setSpeed, selected, onSelect, showMap }) {
+  const { state, index, trace, flow, session } = run
+  const step = trace.steps[index]
+  const playing = state === 'running'
+  const underway = playing || state === 'paused'
+  const done = state === 'done'
+  return (
+    <aside className="lab-sidebar">
+      <div className="request-controls">
+        
+        <label className="endpoint">
+          <span className={flow.method === 'GET' ? 'get' : 'post'}>{flow.method}</span>
+          <span>{flow.path}</span><ChevronDown size={16} />
+          
+        </label>
+        <div className="run-controls">
+          
+          {underway && <button className="lab-secondary" title="Stop request" aria-label="Stop request" onClick={() => act('cancel')}><Square size={14} /></button>}
+          {!done && <button className="lab-secondary" title="Next step" aria-label="Next step" onClick={() => act('next')}><SkipForward size={16} /></button>}
+          <label className="lab-secondary speed"><Gauge size={15} />{speed}×
+            
+          </label>
+        </div>
+        <div className={'run-status ' + (done && trace.status >= 400 ? 'failed' : state)} role="status">
+          {done ? <><b>{trace.status}</b> {trace.message}</> :
+            underway ? <><ArrowRight size={15} /> {STATIONS[step.id].name} · {step.detail}</> : <><Info size={15} /> {flow.hint}</>}
+        </div>
+      </div>
+      {selected ? <NodeInspector node={STATIONS[selected]} session={session} onClose={showMap} onSelect={onSelect} /> :
+        <Timeline key={flow.id + session.requests} run={run} onSelect={onSelect} />}
+      
+    </aside>
+  )
+}
