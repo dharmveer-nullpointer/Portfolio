@@ -71,7 +71,10 @@ export default function TracePanel({ run, act, speed, setSpeed, selected, onSele
   return (
     <aside className="lab-sidebar">
       <div className="request-controls">
-        
+        <div className="lab-subhead">
+          <h1>Request simulator</h1>
+          <button className="icon-button" title="Reset session" aria-label="Reset simulation" onClick={() => act('reset')}><RotateCcw size={16} /></button>
+        </div>
         <label className="endpoint">
           <span className={flow.method === 'GET' ? 'get' : 'post'}>{flow.method}</span>
           <span>{flow.path}</span><ChevronDown size={16} />
