@@ -78,7 +78,9 @@ export default function TracePanel({ run, act, speed, setSpeed, selected, onSele
         <label className="endpoint">
           <span className={flow.method === 'GET' ? 'get' : 'post'}>{flow.method}</span>
           <span>{flow.path}</span><ChevronDown size={16} />
-          
+          <select value={flow.id} onChange={e => act('select', e.target.value)} aria-label="Select request endpoint">
+            {REQUEST_FLOWS.map(item => <option key={item.id} value={item.id}>{item.method} {item.path}</option>)}
+          </select>
         </label>
         <div className="run-controls">
           
