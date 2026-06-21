@@ -83,7 +83,10 @@ export default function TracePanel({ run, act, speed, setSpeed, selected, onSele
           </select>
         </label>
         <div className="run-controls">
-          
+          <button className="lab-primary" onClick={() => act(playing ? 'pause' : 'play')}>
+            {playing ? <Pause size={15} /> : done ? <RefreshCcw size={15} /> : <Play size={15} />}
+            {playing ? 'Pause' : done ? 'Send again' : underway ? 'Resume' : 'Send request'}
+          </button>
           {underway && <button className="lab-secondary" title="Stop request" aria-label="Stop request" onClick={() => act('cancel')}><Square size={14} /></button>}
           {!done && <button className="lab-secondary" title="Next step" aria-label="Next step" onClick={() => act('next')}><SkipForward size={16} /></button>}
           <label className="lab-secondary speed"><Gauge size={15} />{speed}×
