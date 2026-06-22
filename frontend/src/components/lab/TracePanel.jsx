@@ -90,7 +90,9 @@ export default function TracePanel({ run, act, speed, setSpeed, selected, onSele
           {underway && <button className="lab-secondary" title="Stop request" aria-label="Stop request" onClick={() => act('cancel')}><Square size={14} /></button>}
           {!done && <button className="lab-secondary" title="Next step" aria-label="Next step" onClick={() => act('next')}><SkipForward size={16} /></button>}
           <label className="lab-secondary speed"><Gauge size={15} />{speed}×
-            
+            <select aria-label="Playback speed" value={speed} onChange={e => setSpeed(Number(e.target.value))}>
+              {[.5, 1, 2, 4].map(s => <option key={s} value={s}>{s}×</option>)}
+            </select>
           </label>
         </div>
         <div className={'run-status ' + (done && trace.status >= 400 ? 'failed' : state)} role="status">
