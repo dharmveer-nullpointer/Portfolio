@@ -102,7 +102,10 @@ export default function TracePanel({ run, act, speed, setSpeed, selected, onSele
       </div>
       {selected ? <NodeInspector node={STATIONS[selected]} session={session} onClose={showMap} onSelect={onSelect} /> :
         <Timeline key={flow.id + session.requests} run={run} onSelect={onSelect} />}
-      
+      <footer className="lab-session">
+        <span><i className={session.signedIn ? 'on' : ''} />{session.signedIn ? 'Signed in' : 'Guest'}</span>
+        <span><i className={session.cached ? 'on' : ''} />Cache {session.cached ? 'warm' : 'empty'}</span>
+      </footer>
     </aside>
   )
 }
