@@ -1,0 +1,94 @@
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { RoundedBox } from '@react-three/drei'
+import { CanvasTexture, SRGBColorSpace, VideoTexture } from 'three'
+import Ishika from './Ishika'
+import clip from '../../assets/pc-screen.mp4'
+import avatar from '../../assets/client-user.png'
+import { STATIONS } from '../../data/labNodes'
+import { join } from './sculpt'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+
+function Monitor({ run, detail, moving }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 960
+    canvas.height = 560
+    const map = new CanvasTexture(canvas)
+    map.colorSpace = SRGBColorSpace
+    return map
+  }, [])
+  const video = useRef(null), screen = useRef(null)
+  useEffect(() => {
+    const ctx = texture.image.getContext('2d')
+    const step = run.trace.steps[run.index]
+    ctx.fillStyle = '#10172d'
+    ctx.fillRect(0,0,960,560)
+    ctx.fillStyle = '#343050'
+    ctx.fillRect(0,0,960,64)
+    function text(label,x,y,color,size=34) {
+      ctx.font = '500 ' + size + 'px monospace'
+      ctx.fillStyle = color
+      ctx.fillText(label,x,y)
+    }
+    text('● ● ●     ishika@lab  ~  terminal',32,43,'#d4b5ff',28)
+    text('$ curl -X ' + run.flow.method + ' localhost' + run.flow.path,42,148,'#fbf8ff',38)
+    text('> ' + step.phase + ' / ' + STATIONS[step.id].name,42,221,'#c8befc',34)
+    const done = run.state === 'done'
+    const accent = done && run.trace.status >= 400 ? '#ff9f99' : '#8ef3cf'
+    text('> ' + (done ? 'HTTP ' + run.trace.status : run.state),42,301,accent)
+    if (done) {
+      const [first, rest] = run.trace.message.split('. ')
+      text(first,42,368,'#fbf8ff',30)
+      if (rest) text(rest,42,414,'#fbf8ff',30)
+    }
+    text('> _',42,498,'#8ef3cf',46)
+    text('ISHIKA',730,522,'#c8befc',24)
+    screen.current.map.needsUpdate = true
+  }, [run, texture])
+  useEffect(() => () => texture.dispose(), [texture])
+  useEffect(() => {
+    if (!detail) return
+    const material = video.current
+    const fallback = new Image()
+    fallback.src = avatar
+    const still = new CanvasTexture(fallback)
+    still.colorSpace = SRGBColorSpace
+    fallback.onload = () => { still.needsUpdate = true }
+    material.map = still
+    material.needsUpdate = true
+    if (!moving) return () => still.dispose()
+
+    const player = document.createElement('video')
+    player.muted = true
+    player.loop = true
+    player.playsInline = true
+    player.src = clip
+    const map = new VideoTexture(player)
+    map.colorSpace = SRGBColorSpace
+    map.repeat.x = .56
+    map.offset.x = .22
+    player.onplaying = () => { material.map = map; material.needsUpdate = true }
+    player.play().catch(() => {})
+    return () => {
+      player.onplaying = null
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
+      map.dispose()
+      still.dispose()
+    }
+  }, [detail, moving])
+
+  return (
+    <group position={[-.088,.745,-.401]}>
+      <RoundedBox args={[.365,.018,.237]} radius={.008}><meshStandardMaterial color="#726888"/></RoundedBox>
+      <mesh position={[0,.213,0]}><boxGeometry args={[.062,.424,.052]}/><meshStandardMaterial color="#615a7b" /></mesh>
+      <group position={[0,.432,.048]} rotation={[-.07,.084,0]}>
+        <RoundedBox args={[1.016,.61,.053]} radius={.026}><meshStandardMaterial color="#29243e"/></RoundedBox>
+        <mesh position={[0,.009,.028]}><planeGeometry args={[.969,.562]} /><meshBasicMaterial ref={screen} map={texture} toneMapped={false}/></mesh>
+        {detail && <mesh position={[.3,-.094,.029]}><planeGeometry args={[.21,.21]}/><meshBasicMaterial ref={video} toneMapped={false} /></mesh>}
+        <mesh position={[.43,-.284,.027]}><boxGeometry args={[.025,.005,.004]}/><meshBasicMaterial color="#88fdee" /></mesh>
+      </group>
+    </group>
+  )
+}
