@@ -92,3 +92,26 @@ function Monitor({ run, detail, moving }) {
     </group>
   )
 }
+
+function Keyboard() {
+  const keys = useMemo(() => {
+    const parts = []
+    for (let i=0; i<14; i++) {
+      for (let j=0; j<5; j++) {
+        if (j===4 && i>3 && i<10) continue
+        const space = j===4 && i===3
+        const x = space ? -.018 : (i-6.5)*.036
+        const color = (i===0 && j===0) ? '#ff9fa1' : i===13 || j===4 ? '#c5a5ff' : '#edeaf2'
+        parts.push([new RoundedBoxGeometry(space ? .247 : .033,.017,.029,1,.004).translate(x,.018,.032*(j-2)),color])
+      }
+    }
+    return join(parts)
+  },[])
+  return (
+    <group position={[0,.755,.028]}>
+      <RoundedBox radius={.008} args={[.53,.026,.182]}><meshStandardMaterial color="#767393"/></RoundedBox>
+      <mesh geometry={keys}><meshStandardMaterial vertexColors /></mesh>
+      <mesh position={[.394,.008,0]} scale={[.05,.028,.073]}><sphereGeometry args={[1,16,12]}/><meshStandardMaterial color="#d6c9ec"/></mesh>
+    </group>
+  )
+}
