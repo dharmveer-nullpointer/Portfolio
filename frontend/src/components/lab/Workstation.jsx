@@ -115,3 +115,37 @@ function Keyboard() {
     </group>
   )
 }
+
+function Accessories() {
+  return (
+    <>
+      <group position={[-.856,1.012,-.253]}>
+        <RoundedBox args={[.285,.55,.486]} radius={.022}><meshStandardMaterial color="#3c354f"/></RoundedBox>
+        <RoundedBox args={[.253,.51,.012]} position={[0,0,.244]} radius={.006}><meshStandardMaterial color="#201f31"/></RoundedBox>
+        {[.093,-.128].map(y=><group key={y} position={[0,y,.251]}>
+          <mesh><torusGeometry args={[.09,.007,8,36]}/><meshBasicMaterial color={y>0 ? '#cca4ff' : '#72edda'}/></mesh>
+          {Array.from({length:7},(_,i)=><group key={i} rotation={[0,0,i*Math.PI*2/7]}>
+            <mesh position={[.043,0,.002]} rotation={[.2,0,.36]} scale={[.046,.016,.006]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color="#5b5475"/></mesh>
+          </group>)}
+        </group>)}
+        <mesh position={[.074,.229,.251]}><boxGeometry args={[.043,.008,.004]}/><meshBasicMaterial color="#bbffed"/></mesh>
+      </group>
+      <group position={[.741,.737,-.369]}>
+        <mesh position={[0,.089,0]}><cylinderGeometry args={[.12,.088,.178,26]}/><meshStandardMaterial color="#d5b4cf"/></mesh>
+        <mesh position={[0,.179,0]}><cylinderGeometry args={[.109,.109,.004,26]}/><meshStandardMaterial color="#443249"/></mesh>
+        {Array.from({length:17},(_,i) => <group key={i} position={[0,.19,0]} rotation={[0,i*2.4,0]}>
+          <group rotation={[i*.082,0,0]}>
+            <mesh position={[0,.112,0]} scale={[.048,.151,.031]}>
+              <sphereGeometry args={[1,12,10]}/><meshStandardMaterial color={i%2 ? '#399b7c' : '#75bd78'}/>
+            </mesh>
+          </group>
+        </group>)}
+      </group>
+      <group position={[.829,.82,.012]}>
+        <mesh><cylinderGeometry args={[.073,.066,.161,26]}/><meshStandardMaterial color="#d2b1f0"/></mesh>
+        <mesh position={[0,.081,0]}><cylinderGeometry args={[.064,.064,.002,26]}/><meshStandardMaterial color="#492e2c"/></mesh>
+        <mesh position={[.074,0,0]}><torusGeometry args={[.042,.01,10,24]}/><meshStandardMaterial color="#d2b1f0"/></mesh>
+      </group>
+    </>
+  )
+}
