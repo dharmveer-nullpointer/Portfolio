@@ -149,3 +149,40 @@ function Accessories() {
     </>
   )
 }
+
+export default function Workstation({ detail = false, greeting = false, run, pixel, replay }) {
+  const set = useRef(null)
+  useLayoutEffect(() => {
+    if (!detail) return
+    set.current.traverse(obj => {
+      if (obj.isMesh && obj.material.isMeshStandardMaterial) {
+        obj.castShadow = true
+        obj.receiveShadow = true
+      }
+    })
+  }, [detail])
+  const moving = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    <group ref={set}>
+      {detail && <>
+        <mesh position={[0,-.107,.08]}><cylinderGeometry args={[1.56,1.48,.18,80]}/><meshStandardMaterial color="#29263e" /></mesh>
+        <mesh position={[0,-.075,.08]} rotation={[-Math.PI/2,0,0]}><torusGeometry args={[1.548,.012,8,80]}/><meshBasicMaterial color="#b990ff"/></mesh>
+        <pointLight position={[-.42,1.62,.18]} color="#8ddfff" intensity={.52} distance={1.6}/>
+        <pointLight position={[.65,1.73,1.38]} color="#ffd3b5" intensity={.55} distance={2}/>
+      </>}
+      <group position={[0,.7,-.224]}>
+        <RoundedBox args={[2.18,.071,.873]} radius={.025}><meshStandardMaterial color="#a38892"/></RoundedBox>
+        <mesh position={[0,-.03,.427]}><boxGeometry args={[2.112,.009,.012]}/><meshBasicMaterial color="#c69cff"/></mesh>
+        {[-.942,.942].map(x => <group key={x} position={[x,-.371,0]}>
+          <RoundedBox args={[.081,.684,.206]} radius={.012}><meshStandardMaterial color="#635a78"/></RoundedBox>
+          <RoundedBox args={[.113,.058,.716]} radius={.019} position={[0,-.302,0]}><meshStandardMaterial color="#473e60"/></RoundedBox>
+        </group>)}
+        <RoundedBox args={[1.08,.006,.298]} radius={.003} position={[.074,.039,.255]}><meshStandardMaterial color="#3e3051"/></RoundedBox>
+      </group>
+      <Accessories />
+      <Monitor detail={detail} run={run} moving={moving}/>
+      <Keyboard />
+      <Ishika greeting={greeting} moving={moving} detail={detail} pixel={pixel} replay={replay}/>
+    </group>
+  )
+}
