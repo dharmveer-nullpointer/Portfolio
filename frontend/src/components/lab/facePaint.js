@@ -1,0 +1,13 @@
+import { CanvasTexture, LinearFilter, SRGBColorSpace } from 'three'
+
+// Paint the moving features in millimetres on the curved face. The glasses,
+// nose, jaw and hair keep their own depth when the camera orbits the desk.
+export function createFaceMap() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 512
+  const map = new CanvasTexture(canvas)
+  map.colorSpace = SRGBColorSpace
+  map.generateMipmaps = false
+  map.minFilter = LinearFilter
+  return map
+}
