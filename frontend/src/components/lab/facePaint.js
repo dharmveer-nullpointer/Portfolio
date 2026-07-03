@@ -11,3 +11,10 @@ export function createFaceMap() {
   map.minFilter = LinearFilter
   return map
 }
+
+function oval(ctx, color, x, y, rx, ry = rx) {
+  ctx.beginPath()
+  ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2)
+  ctx.fillStyle = color
+  ctx.fill()
+}
