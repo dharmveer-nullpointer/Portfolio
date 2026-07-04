@@ -18,3 +18,13 @@ function oval(ctx, color, x, y, rx, ry = rx) {
   ctx.fillStyle = color
   ctx.fill()
 }
+
+function line(ctx, color, width, start, end, control) {
+  ctx.beginPath()
+  ctx.moveTo(...start)
+  if (control) ctx.quadraticCurveTo(...control,...end)
+  else ctx.lineTo(...end)
+  ctx.strokeStyle = color
+  ctx.lineWidth = width
+  ctx.stroke()
+}
