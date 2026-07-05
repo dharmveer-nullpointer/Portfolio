@@ -28,3 +28,61 @@ function line(ctx, color, width, start, end, control) {
   ctx.lineWidth = width
   ctx.stroke()
 }
+
+function eye(ctx, side, pose, pixel) {
+  const { blink, smile, gaze, lift } = pose
+  const ink = pixel ? '#0a090e' : '#25120f'
+  ctx.save()
+  ctx.scale(side,1)
+  ctx.translate(61,0)
+
+  // Brows and lid folds move a little before the pupils settle.
+  const brow = -53 - lift - smile*2
+  line(ctx,ink,6,[-30,brow+1],[29,brow+4],[1,brow-6])
+  line(ctx,'#985c48',1.4,[-26,-22+blink*14],[21,-25+blink*15],[-4,-42+blink*27])
+
+  const top = -20.5 + 31*blink
+  const bottom = 22 - 11.5*blink - smile*2
+  const edge = 3 + 3*blink
+  const lid = new Path2D()
+  lid.moveTo(-34,edge)
+  lid.bezierCurveTo(-26,top-4*(1-blink),-8,top,1,top)
+  lid.bezierCurveTo(18,top,29,top+6*(1-blink),34,edge-4)
+  if (blink < .94) {
+    ctx.save()
+    const opening = new Path2D(lid)
+    opening.bezierCurveTo(24,bottom+1,10,bottom,1,bottom)
+    opening.quadraticCurveTo(-25,bottom-1,-34,edge)
+    ctx.clip(opening)
+    ctx.fillStyle = '#fffdf6'
+    ctx.fillRect(-38,-32,76,64)
+    const x = side*gaze - 2
+    const y = -1 - lift
+    oval(ctx, ink, x,y,20.9,22.3)
+    oval(ctx, pixel ? '#47464b' : '#41291f', x,y+4,17.4,16)
+    oval(ctx, pixel ? '#07060a' : '#21120e', x,y-4,16,16.5)
+    ctx.strokeStyle = '#431b162b'
+    ctx.lineWidth = 20
+    ctx.stroke(lid)
+    oval(ctx,'#fffdf7',x-8*side,y-6,pixel ? 4.8 : 4.1,pixel ? 4.4 : 3.6)
+    oval(ctx,'#ffe7cc',x+9*side,y+12,1.2)
+    ctx.restore()
+    line(ctx,ink,1.4,[-4,bottom],[13,bottom-1],[4,bottom+1])
+  }
+  // Taper from the outer lash line to the inner corner. When the eye closes
+  // the same edge forms a continuous arc across the lower lid.
+  const lash = new Path2D(lid)
+  lash.lineTo(44,edge-9)
+  lash.quadraticCurveTo(35,edge-6,27,top+1)
+  lash.bezierCurveTo(7,top-13,-29,top-6,-34,edge)
+  ctx.fillStyle = ink
+  ctx.fill(lash)
+  ctx.strokeStyle = ink
+  ctx.lineWidth = 1.7
+  ctx.stroke(lid)
+  for (let i=0; i<2; i++) {
+    line(ctx,ink,2.7-i*.6,[25+i*4,top+3],[33+i*6,top-5+i*5],[31+i*3,top+1])
+    if (blink < .55) line(ctx,ink,2.2,[17+i*6,bottom-3-i*4],[19+i*7,bottom-i*4])
+  }
+  ctx.restore()
+}
