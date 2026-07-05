@@ -110,3 +110,27 @@ function mouth(ctx, { smile, open }) {
   }
   ctx.restore()
 }
+
+export function paintFace(map, pose, pixel) {
+  const ctx = map.image.getContext('2d')
+  const scale = map.image.width/320
+  ctx.setTransform(scale,0,0,scale,map.image.width/2,map.image.height/2)
+  ctx.lineCap = 'round'
+  ctx.fillStyle = pixel ? '#ffe0ca' : '#fff3e6'
+  ctx.fillRect(-160,-160,320,320)
+  for (const side of [-1,1]) {
+    const cheek = ctx.createRadialGradient(side*73,40,4,side*73,40,47)
+    cheek.addColorStop(0,pixel ? '#ff977c99' : '#fa836f77')
+    cheek.addColorStop(1,'#fa836f00')
+    oval(ctx,cheek,side*73,40,47)
+    eye(ctx,side,pose,pixel)
+  }
+  const nose = ctx.createRadialGradient(0,46,2,0,46,16)
+  nose.addColorStop(0,'#f28a6799')
+  nose.addColorStop(1,'#f28a6700')
+  oval(ctx,nose,0,46,16)
+  oval(ctx,'#fff9eb',-2,41,1.7)
+  for (const s of [-1,1]) line(ctx,'#955047',1.8,[s*5,54],[s*8,52])
+  mouth(ctx,pose)
+  map.needsUpdate = true
+}
