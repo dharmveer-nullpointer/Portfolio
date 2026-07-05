@@ -86,3 +86,27 @@ function eye(ctx, side, pose, pixel) {
   }
   ctx.restore()
 }
+
+function mouth(ctx, { smile, open }) {
+  const width = 17 + 12*smile - 3*open
+  const edge = 3 - smile*8 - open*2
+  const height = 15*open
+  ctx.save()
+  ctx.translate(0,89)
+  oval(ctx,'#e987773b',0,2,width,4+smile*3+height)
+  ctx.beginPath()
+  ctx.moveTo(-width,edge)
+  ctx.bezierCurveTo(-width*.64,-4+smile*7-height,width*.64,-4+smile*7-height,width,edge)
+  ctx.bezierCurveTo(width*.7,-4+smile*7+height*1.65,-width*.7,-4+smile*7+height*1.65,-width,edge)
+  ctx.fillStyle = '#3b1b1a'
+  ctx.fill()
+  ctx.strokeStyle = '#612b24'
+  ctx.lineWidth = 2.1
+  ctx.stroke()
+  if (open > .05) {
+    ctx.clip()
+    oval(ctx,'#ffaca2',0,height*.86,width*.83,height*.75)
+    oval(ctx,'#fff5e8',0,-height*.88,width*.81,height*.42)
+  }
+  ctx.restore()
+}
