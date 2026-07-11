@@ -45,3 +45,21 @@ export function profile(rows, sculpt, segments = 44, rings = 36) {
     return sculpt ? sculpt(point, a, color) : point
   })
 }
+
+export function strand(path, radius, tip = 1, thickness = 1, steps = 18) {
+  const curve = new CatmullRomCurve3(path.map(p => new Vector3(...p)))
+  const geo = new TubeGeometry(curve, steps, radius, 8)
+  const pos = geo.attributes.position
+  for (let j = 0; j <= steps; j++) {
+    const t = j / steps
+    const p = curve.getPointAt(t)
+    const scale = 1 + (tip - 1) * t ** 2
+    for (let i = 0; i <= 8; i++) {
+      const k = j * 9 + i
+      pos.setXYZ(k, p.x + (pos.getX(k) - p.x) * scale,
+        p.y + (pos.getY(k) - p.y) * scale, p.z + (pos.getZ(k) - p.z) * scale * thickness)
+    }
+  }
+  geo.computeVertexNormals()
+  return geo
+}
