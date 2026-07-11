@@ -30,3 +30,18 @@ export function surface(cols, rows, sample) {
   geo.computeVertexNormals()
   return geo
 }
+
+export function profile(rows, sculpt, segments = 44, rings = 36) {
+  // Interpolate each dimension along the same profile so features stay aligned.
+  const sections = rows.map(([, ...r]) => new Vector3(...r))
+  const curve = new CatmullRomCurve3(sections, false, 'catmullrom')
+  return surface(segments, rings, (u, v, color) => {
+    const t = v * (rows.length - 1)
+    const i = Math.min(Math.floor(t), rows.length - 2)
+    const y = rows[i][0] + (rows[i+1][0] - rows[i][0]) * (t - i)
+    const {x:w,y:d,z:center} = curve.getPoint(v)
+    const a = (u - .5) * Math.PI * 2
+    const point = [Math.sin(a) * w, y, Math.cos(a) * d + center]
+    return sculpt ? sculpt(point, a, color) : point
+  })
+}
