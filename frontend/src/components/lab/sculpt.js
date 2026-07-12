@@ -63,3 +63,13 @@ export function strand(path, radius, tip = 1, thickness = 1, steps = 18) {
   geo.computeVertexNormals()
   return geo
 }
+
+export function join(parts) {
+  return mergeGeometries(parts.map(([geometry, tint]) => {
+    const color = new Color(tint)
+    const colors = new Float32Array(geometry.attributes.position.count * 3)
+    for (let i = 0; i < colors.length; i += 3) color.toArray(colors,i)
+    geometry.setAttribute('color', new Float32BufferAttribute(colors,3))
+    return geometry
+  }))
+}
