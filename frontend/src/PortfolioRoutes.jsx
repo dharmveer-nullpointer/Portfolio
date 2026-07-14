@@ -16,7 +16,13 @@ export default function PortfolioRoutes() {
 
   return (
     <Suspense fallback={<div className="grid min-h-screen place-items-center font-mono" role="status">Loading…</div>}>
-      
+      <Routes>
+        <Route path="/" element={<App />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:slug" element={<BlogPostPage />} />
+        <Route path="/lab" element={<LabPage />} />
+      </Routes>
     </Suspense>
   )
 }
