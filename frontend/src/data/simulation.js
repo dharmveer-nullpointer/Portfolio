@@ -69,3 +69,8 @@ export function buildTrace(flow, session) {
   hop('client-nodes', message, 'response')
   return { steps, status, message, result }
 }
+
+export function newSimulation(id = 'health', session = emptySession) {
+  const flow = REQUEST_FLOWS.find(item => item.id === id)
+  return { flow, session, trace: buildTrace(flow, session), index: 0, state: 'ready' }
+}
