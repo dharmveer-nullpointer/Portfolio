@@ -74,3 +74,26 @@ export function newSimulation(id = 'health', session = emptySession) {
   const flow = REQUEST_FLOWS.find(item => item.id === id)
   return { flow, session, trace: buildTrace(flow, session), index: 0, state: 'ready' }
 }
+
+export function simulate(run, action) {
+  switch (action.type) {
+    case 'select': return newSimulation(action.id, run.session)
+    case 'reset': return newSimulation(run.flow.id)
+    case 'cancel': return newSimulation(run.flow.id, run.session)
+    case 'play': {
+      const next = run.state === 'done' ? newSimulation(run.flow.id, run.session) : run
+      return { ...next, state: 'running' }
+    }
+    case 'pause': return { ...run, state: 'paused' }
+    case 'next':
+    case 'tick': {
+      if (run.state === 'done' || (action.type === 'tick' && run.state !== 'running')) return run
+      const index = run.index + 1
+      if (index === run.trace.steps.length - 1) {
+        return { ...run, index, session: run.trace.result, state: 'done' }
+      }
+      return { ...run, index, state: action.type === 'tick' ? 'running' : 'paused' }
+    }
+    default: return run
+  }
+}
