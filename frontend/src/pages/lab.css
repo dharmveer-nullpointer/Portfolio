@@ -1,0 +1,13 @@
+.lab {
+  --edge: #2c293e;
+  --subtle: #a39eb9;
+  --mint: #77ebc4;
+  --panel: #13121f;
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #0d0b17;
+  font-size: 14px;
+  color: #f7f6ff;
+}
