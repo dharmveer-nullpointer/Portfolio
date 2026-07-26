@@ -11,3 +11,18 @@
   font-size: 14px;
   color: #f7f6ff;
 }
+.lab button, .lab-header, .lab-header nav, .lab-tools, .lab-back, .lab-subhead,
+.trace-header, .endpoint, .run-controls, .lab-session, .lab-session span,
+.stage-top, .stage-top > div, .desk-actions, .speed {
+  display: flex;
+  align-items: center;
+}
+.lab button, .lab-back, .speed {
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  border-radius: 9px;
+  font-weight: 550;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.lab button:disabled { opacity: .4; cursor: not-allowed; }
