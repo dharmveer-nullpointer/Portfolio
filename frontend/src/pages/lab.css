@@ -26,3 +26,11 @@
   transition: background .15s, color .15s, border-color .15s;
 }
 .lab button:disabled { opacity: .4; cursor: not-allowed; }
+.lab-header {
+  min-height: 74px;
+  padding: 12px 24px;
+  gap: 14px;
+  background: #100f1b;
+  border-bottom: 1px solid var(--edge);
+  position: relative;
+}
