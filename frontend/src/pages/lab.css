@@ -34,3 +34,9 @@
   border-bottom: 1px solid var(--edge);
   position: relative;
 }
+.lab button.icon-button, .lab-back {
+  width: 36px;
+  height: 36px;
+  color: #cbc7df;
+  border: 1px solid var(--edge);
+}
