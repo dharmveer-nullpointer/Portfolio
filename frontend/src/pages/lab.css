@@ -40,3 +40,14 @@
   color: #cbc7df;
   border: 1px solid var(--edge);
 }
+.lab-title { font: 700 21px var(--font-display); letter-spacing: -.045em; }
+.lab-header nav, .desk-actions {
+  padding: 4px;
+  gap: 3px;
+  background: #090914ed;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
