@@ -51,3 +51,9 @@
   left: 50%;
   transform: translateX(-50%);
 }
+.lab-header nav button, .desk-actions button {
+  padding: 0 19px;
+  color: #b1afc6;
+  height: 36px;
+  white-space: nowrap;
+}
