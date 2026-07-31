@@ -66,3 +66,4 @@
 .lab-tools { margin-left: auto; gap: 10px; }
 .lab button:hover:not(:disabled), .lab-back:hover, .speed:hover { color: white; background: #302a47; }
 .lab-body { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(330px, 27vw, 404px) 1fr; }
+.lab-sidebar { display: flex; min-height: 0; flex-direction: column; background: #11101d; border-right: 1px solid var(--edge); }
