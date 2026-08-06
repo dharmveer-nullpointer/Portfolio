@@ -69,3 +69,5 @@
 .lab-sidebar { display: flex; min-height: 0; flex-direction: column; background: #11101d; border-right: 1px solid var(--edge); }
 .request-controls { border-bottom: 1px solid var(--edge); padding: 18px 22px; }
 .lab-subhead, .trace-header { justify-content: space-between; gap: 6px; }
+.lab-subhead h1, .lab-subhead h2 { font-size: 21px; }
+.lab-subhead button.icon-button { border: 0; color: var(--subtle); }
