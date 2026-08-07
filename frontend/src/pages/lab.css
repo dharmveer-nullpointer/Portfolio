@@ -85,3 +85,5 @@
 .endpoint option, .speed option { background: #161322; color: white; }
 .endpoint .get { color: var(--mint); }
 .endpoint .post { color: #ffbf87; }
+.run-controls { gap: 8px; }
+.lab button.lab-primary { color: #1b112f; background: var(--color-primary); flex: 1; min-height: 41px; }
