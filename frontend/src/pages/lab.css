@@ -87,3 +87,6 @@
 .endpoint .post { color: #ffbf87; }
 .run-controls { gap: 8px; }
 .lab button.lab-primary { color: #1b112f; background: var(--color-primary); flex: 1; min-height: 41px; }
+.lab button.lab-primary:hover:not(:disabled) { background: #c9b6ff; color: #191130; }
+.lab button.lab-secondary, .lab .speed { height: 41px; padding-inline: 11px; color: #e0dcef; }
+.lab .speed { font: 500 12px var(--font-mono); gap: 6px; }
