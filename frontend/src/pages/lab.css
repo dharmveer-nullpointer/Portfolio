@@ -96,3 +96,5 @@
 .run-status.done, .run-status.running { color: var(--mint); }
 .run-status.failed { color: #ffac96; }
 .trace { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+.trace-header { padding: 14px 22px 6px; min-height: 50px; }
+.trace-header h2 { font-size: 16px; letter-spacing: -.02em; }
