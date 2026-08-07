@@ -81,3 +81,7 @@
 .endpoint svg { margin-left: auto; }
 .endpoint:hover { border-color: #8977c3; }
 .endpoint:focus-within, .speed:focus-within { outline: 2px solid var(--mint); }
+.endpoint select, .speed select { cursor: pointer; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.endpoint option, .speed option { background: #161322; color: white; }
+.endpoint .get { color: var(--mint); }
+.endpoint .post { color: #ffbf87; }
