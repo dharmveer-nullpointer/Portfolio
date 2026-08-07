@@ -99,3 +99,13 @@
 .trace-header { padding: 14px 22px 6px; min-height: 50px; }
 .trace-header h2 { font-size: 16px; letter-spacing: -.02em; }
 .trace-header span, .trace-header button { font: 500 11px var(--font-mono); color: var(--color-primary); text-transform: uppercase; letter-spacing: .035em; }
+.trace ol, .station-info, .response-body { overflow: auto; overscroll-behavior: contain; position: relative; padding: 6px 12px 16px; }
+.trace li { position: relative; }
+.trace li:not(:last-child)::after {
+  content: ''; position: absolute; pointer-events: none;
+  width: 1px; left: 23px; background: #383248; top: 36px; height: calc(100% - 24px);
+}
+.trace li.visited::after { background: #539b89; }
+.trace button:not(.trace-header button) {
+  justify-content: start; padding: 10px 11px; text-align: left; width: 100%; gap: 13px; color: #e1dfed;
+}
