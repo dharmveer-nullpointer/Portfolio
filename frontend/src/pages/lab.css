@@ -109,3 +109,6 @@
 .trace button:not(.trace-header button) {
   justify-content: start; padding: 10px 11px; text-align: left; width: 100%; gap: 13px; color: #e1dfed;
 }
+.trace strong { font-size: 14px; display: block; font-weight: 550; }
+.trace small { display: block; font-size: 12px; color: var(--subtle); line-height: 1.45; margin-top: 2px; }
+.trace li button > svg { color: #72698c; margin-left: auto; flex-shrink: 0; }
