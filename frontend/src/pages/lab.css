@@ -90,3 +90,6 @@
 .lab button.lab-primary:hover:not(:disabled) { background: #c9b6ff; color: #191130; }
 .lab button.lab-secondary, .lab .speed { height: 41px; padding-inline: 11px; color: #e0dcef; }
 .lab .speed { font: 500 12px var(--font-mono); gap: 6px; }
+.run-status { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.48; min-height: 2.96em; margin-top: 15px; color: #bbb6d2; }
+.run-status svg { margin-top: 2px; flex-shrink: 0; color: #ae94f5; }
+.run-status b { font: 600 14px var(--font-mono); }
