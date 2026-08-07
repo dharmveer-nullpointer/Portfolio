@@ -93,3 +93,6 @@
 .run-status { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.48; min-height: 2.96em; margin-top: 15px; color: #bbb6d2; }
 .run-status svg { margin-top: 2px; flex-shrink: 0; color: #ae94f5; }
 .run-status b { font: 600 14px var(--font-mono); }
+.run-status.done, .run-status.running { color: var(--mint); }
+.run-status.failed { color: #ffac96; }
+.trace { min-height: 0; flex: 1; display: flex; flex-direction: column; }
