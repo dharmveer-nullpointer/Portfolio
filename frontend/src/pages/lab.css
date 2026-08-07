@@ -71,3 +71,13 @@
 .lab-subhead, .trace-header { justify-content: space-between; gap: 6px; }
 .lab-subhead h1, .lab-subhead h2 { font-size: 21px; }
 .lab-subhead button.icon-button { border: 0; color: var(--subtle); }
+.endpoint, .lab-secondary, .lab .speed {
+  position: relative;
+  border-radius: 9px;
+  border: 1px solid #373248;
+  background: #1b1929;
+}
+.endpoint { gap: 10px; padding: 12px; margin: 14px 0 12px; font: 500 13px var(--font-mono); }
+.endpoint svg { margin-left: auto; }
+.endpoint:hover { border-color: #8977c3; }
+.endpoint:focus-within, .speed:focus-within { outline: 2px solid var(--mint); }
