@@ -112,3 +112,4 @@
 .trace strong { font-size: 14px; display: block; font-weight: 550; }
 .trace small { display: block; font-size: 12px; color: var(--subtle); line-height: 1.45; margin-top: 2px; }
 .trace li button > svg { color: #72698c; margin-left: auto; flex-shrink: 0; }
+.step-index { display: grid; place-items: center; flex: none; width: 25px; height: 25px; align-self: start; margin-top: 1px; border-radius: 50%; color: #c9b8fe; font: 500 11px var(--font-mono); border: 1px solid #403755; background: #211c33; }
