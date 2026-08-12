@@ -114,3 +114,6 @@
 .trace li button > svg { color: #72698c; margin-left: auto; flex-shrink: 0; }
 .step-index { display: grid; place-items: center; flex: none; width: 25px; height: 25px; align-self: start; margin-top: 1px; border-radius: 50%; color: #c9b8fe; font: 500 11px var(--font-mono); border: 1px solid #403755; background: #211c33; }
 .visited .step-index, .current .step-index { color: var(--mint); border-color: #417e71; background: #123836; }
+.trace .current button { background: #18302f; }
+.trace .current small { color: #a2d9cb; }
+.response-body { margin: 12px 20px; color: var(--mint); white-space: pre-wrap; font-size: 13px; line-height: 2; }
