@@ -117,3 +117,7 @@
 .trace .current button { background: #18302f; }
 .trace .current small { color: #a2d9cb; }
 .response-body { margin: 12px 20px; color: var(--mint); white-space: pre-wrap; font-size: 13px; line-height: 2; }
+.lab-session { margin-top: auto; padding: 16px 22px; gap: 20px; border-top: 1px solid var(--edge); color: #b9b5cb; font: 500 11px var(--font-mono); }
+.lab-session span { gap: 7px; }
+.lab-session i { border-radius: 50%; width: 7px; height: 7px; background: #76728c; }
+.lab-session i.on { background: var(--mint); box-shadow: 0 0 8px #91ffcc70; }
