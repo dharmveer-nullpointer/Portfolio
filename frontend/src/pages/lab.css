@@ -121,3 +121,5 @@
 .lab-session span { gap: 7px; }
 .lab-session i { border-radius: 50%; width: 7px; height: 7px; background: #76728c; }
 .lab-session i.on { background: var(--mint); box-shadow: 0 0 8px #91ffcc70; }
+.station-info { flex: 1; padding: 15px 22px 28px; }
+.station-info .lab-subhead button:first-child { color: var(--color-primary); font-size: 13px; margin-right: auto; }
