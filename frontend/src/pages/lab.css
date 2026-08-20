@@ -123,3 +123,4 @@
 .lab-session i.on { background: var(--mint); box-shadow: 0 0 8px #91ffcc70; }
 .station-info { flex: 1; padding: 15px 22px 28px; }
 .station-info .lab-subhead button:first-child { color: var(--color-primary); font-size: 13px; margin-right: auto; }
+.station-kicker { margin: 15px 0 6px; font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .11em; }
