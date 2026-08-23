@@ -124,3 +124,6 @@
 .station-info { flex: 1; padding: 15px 22px 28px; }
 .station-info .lab-subhead button:first-child { color: var(--color-primary); font-size: 13px; margin-right: auto; }
 .station-kicker { margin: 15px 0 6px; font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .11em; }
+.station-info h2 { font-size: 28px; }
+.station-info p, .lab-guide p { color: #c4c1d8; margin: 12px 0; line-height: 1.7; }
+.station-info ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
