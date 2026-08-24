@@ -128,3 +128,4 @@
 .station-info p, .lab-guide p { color: #c4c1d8; margin: 12px 0; line-height: 1.7; }
 .station-info ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
 .station-info li { border: 1px solid #36324b; color: #cdc8de; padding: 5px 8px; border-radius: 6px; font: 500 11px var(--font-mono); }
+.station-info dl > div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--edge); padding: 8px 0; }
