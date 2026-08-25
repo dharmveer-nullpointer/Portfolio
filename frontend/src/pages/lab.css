@@ -137,3 +137,4 @@
   overflow: hidden;
   background: url('../assets/stars.svg') center, radial-gradient(ellipse at 48% 44%, #272040, #0d0b18 75%);
 }
+.lab-loading { position:absolute; inset: 0; display:grid; place-items:center; color:var(--subtle); }
