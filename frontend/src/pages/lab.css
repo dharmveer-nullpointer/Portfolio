@@ -143,3 +143,5 @@
 .stage-top button { pointer-events: auto; background: #161321c9; }
 .stage-top button[aria-pressed=true] { color: var(--color-primary); border-color: #6f5e9c; background: #33294f; }
 .stage-top > div { gap: 8px; }
+.stage-name { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: #a5a0bf; }
+.stage-name button, .pixel-toggle { padding-inline: 12px; border: 1px solid var(--edge); color: #e0d6ff; font: 500 13px var(--font-sans); }
