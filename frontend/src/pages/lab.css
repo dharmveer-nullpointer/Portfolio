@@ -148,3 +148,20 @@
 .stage-tip, .lab-stage [role=alert] { pointer-events: none; bottom: 22px; text-align:center; width: 100%; font: 500 12px var(--font-mono); color: #a09ab9; }
 .lab-stage [role=alert] { top: 16%; bottom: auto; }
 .desk-actions { bottom: 24px; }
+.desk-fallback {
+  position: absolute;
+  inset: 46px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.desk-fallback :is(video, img) {
+  height: min(47%, 245px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #f6d9cd;
+  border: 3px solid #ac8dda;
+  border-radius: 50%;
+}
