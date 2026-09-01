@@ -145,3 +145,4 @@
 .stage-top > div { gap: 8px; }
 .stage-name { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: #a5a0bf; }
 .stage-name button, .pixel-toggle { padding-inline: 12px; border: 1px solid var(--edge); color: #e0d6ff; font: 500 13px var(--font-sans); }
+.stage-tip, .lab-stage [role=alert] { pointer-events: none; bottom: 22px; text-align:center; width: 100%; font: 500 12px var(--font-mono); color: #a09ab9; }
