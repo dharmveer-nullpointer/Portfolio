@@ -177,3 +177,7 @@
 .desk-fallback strong { display: block; margin-top: 6px; color: var(--mint); }
 .node-labels { position:absolute; inset:0; pointer-events:none; }
 .node-labels button { position:absolute; top:0; left:0; pointer-events:auto; }
+.lab button.node-label[hidden] { display:none; }
+.lab button.node-label { padding: 5px 10px; min-height: 27px; font: 500 12px var(--font-mono); white-space: nowrap; border-radius: 6px; border: 1px solid #494060; box-shadow: 0 4px 10px #09071555; background: #12101feb; color: #ebe7ff; }
+.lab button.node-label::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--node); }
+.lab button.node-label.active { color: var(--mint); border-color: var(--mint); }
