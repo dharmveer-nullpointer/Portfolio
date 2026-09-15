@@ -184,3 +184,7 @@
 .diagram { position: absolute; inset: 9% 4% 8%; }
 .diagram > svg { position: absolute; width: 100%; height: 100%; }
 .diagram-packet { position: absolute; border-radius: 50%; background: #9ffadf; box-shadow: 0 0 16px #69ffd6; width: 10px; height: 10px; transform: translate(-50%,-50%); }
+.diagram button { position: absolute; transform: translate(-50%,-50%); flex-direction: column; width: min(24%, 180px); height: min(22%, 114px); border: 1px solid #48405d; background: #1b182c; box-shadow: 0 8px 22px #08061466; font-size: clamp(12px, 1.1vw, 16px); }
+.diagram button svg, .diagram img { width: 28px; height: 28px; color: var(--node); }
+.diagram button.active { border-color:var(--mint); background:#173039; }
+.diagram button[aria-pressed=true] { outline:2px solid var(--node); }
