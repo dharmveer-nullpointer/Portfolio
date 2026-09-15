@@ -183,3 +183,4 @@
 .lab button.node-label.active { color: var(--mint); border-color: var(--mint); }
 .diagram { position: absolute; inset: 9% 4% 8%; }
 .diagram > svg { position: absolute; width: 100%; height: 100%; }
+.diagram-packet { position: absolute; border-radius: 50%; background: #9ffadf; box-shadow: 0 0 16px #69ffd6; width: 10px; height: 10px; transform: translate(-50%,-50%); }
