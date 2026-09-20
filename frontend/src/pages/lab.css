@@ -192,3 +192,33 @@
 .lab-guide::backdrop { background:#070510ce; backdrop-filter: blur(8px); }
 .lab-guide .lab-primary { padding: 0 24px; margin-left: auto; }
 .lab-guide h3 { font-size:16px; }
+@media (max-width: 970px) {
+  .lab-header nav button { padding-inline: 11px; }
+  .lab .node-label::before { display: none; }
+  .lab button.node-label { font-size: 10px; padding: 4px 6px; }
+  .lab button.lab-secondary, .lab .speed { padding-inline: 9px; }
+}
+@media (max-width: 800px), (max-height: 540px) {
+  .lab { height: auto; min-height: 100dvh; }
+  .lab-header { flex-wrap:wrap; padding:10px 16px; gap:9px; }
+  .lab-header nav { position: static; order: 3; width: 100%; transform: none; }
+  .lab-header nav button { flex: 1; font-size: 13px; padding:0 5px; gap:6px; }
+  .lab-header nav img { width:20px; height:20px; }
+  .lab-title { font-size: 19px; }
+  .lab-body { display:flex; flex-direction:column-reverse; }
+  .lab-sidebar { flex: 1; border-top: 1px solid var(--edge); }
+  .lab-stage { flex: none; height: clamp(345px, 49svh, 510px); }
+  .lab .stage-top { top: 9px; inset-inline: 12px; }
+  .stage-tip { font-size: 10px; bottom: 10px; }
+  .desk-actions { bottom: 10px; }
+  .desk-actions button { padding-inline: 13px; font-size: 13px; }
+  .diagram { inset: 12% 0 8%; }
+  .diagram button { width:26%; height:23%; font-size: 11px; line-height: 1.12; gap: 4px; padding: 3px; }
+  .diagram button svg, .diagram img { width: 22px; height: 22px; }
+  .trace ol, .station-info { overflow: visible; }
+  .request-controls { padding: 9px 16px 13px; }
+  .lab-subhead h1 { font-size: 18px; }
+  .endpoint { margin: 8px 0; }
+  .run-status { margin-top: 10px; }
+  .lab button.node-label { font-size: 9px; min-height: 22px; padding: 3px 5px; }
+}
