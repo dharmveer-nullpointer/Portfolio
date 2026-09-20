@@ -188,3 +188,7 @@
 .diagram button svg, .diagram img { width: 28px; height: 28px; color: var(--node); }
 .diagram button.active { border-color:var(--mint); background:#173039; }
 .diagram button[aria-pressed=true] { outline:2px solid var(--node); }
+.lab-guide { color: white; margin: auto; padding: 24px; border-radius: 20px; border: 1px solid #453762; background: var(--panel); max-width:min(500px,92%); }
+.lab-guide::backdrop { background:#070510ce; backdrop-filter: blur(8px); }
+.lab-guide .lab-primary { padding: 0 24px; margin-left: auto; }
+.lab-guide h3 { font-size:16px; }
