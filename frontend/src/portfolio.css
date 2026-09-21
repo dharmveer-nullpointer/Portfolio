@@ -1,0 +1,13 @@
+.shell {
+  width: min(85%, 1280px);
+  margin-inline: auto;
+}
+
+.site-header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  border-bottom: 1px solid #ded6ff14;
+  background: hsl(var(--background) / .9);
+  backdrop-filter: blur(20px);
+}
