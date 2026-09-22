@@ -11,3 +11,16 @@
   background: hsl(var(--background) / .9);
   backdrop-filter: blur(20px);
 }
+
+.navigation, .brand, .nav-items, .nav-items a, .nav-contact, .site-footer .shell, .site-footer a {
+  display: flex;
+  align-items: center;
+}
+
+.navigation {
+  height: var(--nav-height);
+  justify-content: space-between;
+  gap: 1.4rem;
+  font-size: .94rem;
+  font-weight: 500;
+}
