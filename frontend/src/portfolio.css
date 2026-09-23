@@ -24,3 +24,13 @@
   font-size: .94rem;
   font-weight: 500;
 }
+
+.brand {
+  font-family: var(--font-display);
+  letter-spacing: -.05em;
+  font-size: 1.55rem;
+  font-weight: 700;
+  gap: .67rem;
+}
+
+.brand img { width: 30px; margin-top: -3px; }
