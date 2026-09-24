@@ -34,3 +34,22 @@
 }
 
 .brand img { width: 30px; margin-top: -3px; }
+.nav-items { gap: clamp(1.5rem, 2.55vw, 2.8rem); }
+.nav-items a {
+  position: relative;
+  gap: .45rem;
+  padding-block: 10px;
+  color: #bdbbcc;
+  transition: color .18s;
+}
+
+.nav-items .lab-link, .nav-items a:hover, .nav-items a[aria-current] { color: var(--color-primary); }
+.nav-items [aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  height: 2px;
+  left: 1px;
+  right: 1px;
+  background: currentColor;
+}
