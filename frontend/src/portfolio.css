@@ -53,3 +53,17 @@
   right: 1px;
   background: currentColor;
 }
+.nav-contact {
+  gap: .6rem;
+  font-size: .9rem;
+  font-weight: 600;
+  padding: .64rem 1.1rem;
+  border: 1px solid #b59bf876;
+  border-radius: var(--radius);
+  color: #dacaff;
+  transition: border-color .2s, background .2s;
+}
+.nav-contact:hover, .secondary:hover {
+  border-color: var(--color-primary);
+  background: #ad8cf41c;
+}
