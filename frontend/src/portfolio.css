@@ -67,3 +67,16 @@
   border-color: var(--color-primary);
   background: #ad8cf41c;
 }
+.menu-toggle { display: none; }
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-bottom: 1px solid #e0dbff1c;
+  background:
+    radial-gradient(ellipse 34% 42% at 74% 62%, #663daf76, transparent 96%),
+    radial-gradient(ellipse 40% 62% at 76% 44%, #57389662, transparent 90%),
+    radial-gradient(ellipse 62% 108% at 78% 38%, #231a42a3, transparent 90%),
+    #0c0b16;
+}
