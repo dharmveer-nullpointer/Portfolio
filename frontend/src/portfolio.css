@@ -80,3 +80,12 @@
     radial-gradient(ellipse 62% 108% at 78% 38%, #231a42a3, transparent 90%),
     #0c0b16;
 }
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./assets/stars.svg') center 5% repeat;
+  mask-composite: intersect;
+  mask-image: linear-gradient(0deg, transparent, black 14%), linear-gradient(105deg, #0007, #0002 25%, #0002 40%, #000 52%);
+  z-index: -1;
+}
