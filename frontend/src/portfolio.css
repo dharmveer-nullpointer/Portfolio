@@ -89,3 +89,12 @@
   mask-image: linear-gradient(0deg, transparent, black 14%), linear-gradient(105deg, #0007, #0002 25%, #0002 40%, #000 52%);
   z-index: -1;
 }
+
+.hero-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  align-items: center;
+  min-height: clamp(610px, 48vw, 735px);
+  padding-block: 54px;
+}
