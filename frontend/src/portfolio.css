@@ -98,3 +98,16 @@
   min-height: clamp(610px, 48vw, 735px);
   padding-block: 54px;
 }
+.hero-copy { z-index: 1; }
+.island::before, .island::after {
+  content: '';
+  position: absolute;
+  width: 14%;
+  height: 1px;
+  top: 20%;
+  left: 8%;
+  background: linear-gradient(90deg, #c9afff, #8869ef00);
+  transform: rotate(-32deg);
+  filter: drop-shadow(0 0 4px #b298ff);
+  pointer-events: none;
+}
