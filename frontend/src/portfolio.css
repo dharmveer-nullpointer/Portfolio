@@ -136,3 +136,9 @@
   border-radius: 50%;
   margin-left: 3px;
 }
+.hero-copy h1 {
+  font-size: clamp(4.4rem, 7.55vw, 7.25rem);
+  line-height: .96;
+  letter-spacing: -.057em;
+  margin: 23px 0 25px -.05em;
+}
