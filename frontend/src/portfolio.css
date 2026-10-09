@@ -142,3 +142,10 @@
   letter-spacing: -.057em;
   margin: 23px 0 25px -.05em;
 }
+.cursor {
+  display: inline-block;
+  margin-left: .085em;
+  width: .48em;
+  height: .098em;
+  background: var(--color-primary);
+}
