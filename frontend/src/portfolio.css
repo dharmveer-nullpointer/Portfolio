@@ -149,3 +149,12 @@
   height: .098em;
   background: var(--color-primary);
 }
+.intro {
+  color: #b6b3ca;
+  font-size: clamp(1.05rem, 1.33vw, 1.22rem);
+  letter-spacing: .003em;
+  max-width: 25em;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.intro strong { color: #efecf7; font-weight: 600; }
