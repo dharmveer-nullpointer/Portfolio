@@ -158,3 +158,8 @@
   text-wrap: pretty;
 }
 .intro strong { color: #efecf7; font-weight: 600; }
+.hero-actions, .profiles, .action, .text-link, .project-links a {
+  display: flex;
+  align-items: center;
+}
+.hero-actions { gap: 15px; margin-top: 32px; }
