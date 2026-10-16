@@ -163,3 +163,16 @@
   align-items: center;
 }
 .hero-actions { gap: 15px; margin-top: 32px; }
+.action {
+  display: inline-flex;
+  gap: .68rem;
+  border-radius: var(--radius);
+  justify-content: center;
+  padding: 0 1.38rem;
+  min-height: 49px;
+  font-size: .96rem;
+  font-weight: 650;
+  border: 1px solid transparent;
+  transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+}
+.action:not(:disabled):hover { transform: translateY(-2px); }
