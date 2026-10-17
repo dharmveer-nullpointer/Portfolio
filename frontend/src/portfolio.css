@@ -182,3 +182,5 @@
   box-shadow: inset 0 1px #ffffff4d, 0 4px 24px #9268ff21;
 }
 .primary:hover { background: #c6b2ff; box-shadow: 0 4px 30px #986dff45; }
+.secondary { background: #25213657; border-color: #49445e; }
+.profiles { gap: 1.4rem; color: #b8b4c9; }
