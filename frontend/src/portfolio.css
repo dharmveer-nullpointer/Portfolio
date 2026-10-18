@@ -184,3 +184,5 @@
 .primary:hover { background: #c6b2ff; box-shadow: 0 4px 30px #986dff45; }
 .secondary { background: #25213657; border-color: #49445e; }
 .profiles { gap: 1.4rem; color: #b8b4c9; }
+.hero-copy .profiles { margin-top: 31px; }
+.profiles a { display: inline-flex; transition: transform .18s, color .18s; padding-block: 6px; }
