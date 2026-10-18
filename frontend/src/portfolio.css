@@ -186,3 +186,12 @@
 .profiles { gap: 1.4rem; color: #b8b4c9; }
 .hero-copy .profiles { margin-top: 31px; }
 .profiles a { display: inline-flex; transition: transform .18s, color .18s; padding-block: 6px; }
+.profiles a:hover { transform: translateY(-2px); color: var(--color-primary); }
+
+.island {
+  position: absolute;
+  width: 55%;
+  right: -3%;
+  top: 50%;
+  transform: translateY(-52%);
+}
