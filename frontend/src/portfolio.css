@@ -204,3 +204,11 @@
   left: 0;
 }
 .island-frame canvas[aria-hidden="true"] { visibility: hidden; }
+.island-frame canvas[tabindex="0"] {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  outline-offset: -8px;
+  border-radius: 12%;
+}
+.island-frame canvas:active { cursor: grabbing; }
