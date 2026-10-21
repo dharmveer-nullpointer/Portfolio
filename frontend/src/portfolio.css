@@ -212,3 +212,15 @@
   border-radius: 12%;
 }
 .island-frame canvas:active { cursor: grabbing; }
+.island figcaption {
+  position: absolute;
+  left: 50%;
+  bottom: 2.1%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #b3aaca;
+  font: 500 .76rem var(--font-mono);
+  white-space: nowrap;
+}
