@@ -224,3 +224,14 @@
   font: 500 .76rem var(--font-mono);
   white-space: nowrap;
 }
+.island figcaption span, .island figcaption button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.island figcaption button:last-child {
+  padding: 7px;
+  border-radius: 50%;
+  border: 1px solid #c1ade738;
+}
+.island figcaption button:hover { color: white; background: #ac8ee81c; }
