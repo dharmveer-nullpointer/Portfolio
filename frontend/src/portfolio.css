@@ -235,3 +235,7 @@
   border: 1px solid #c1ade738;
 }
 .island figcaption button:hover { color: white; background: #ac8ee81c; }
+
+/* Portfolio sections */
+.page-section { padding-block: clamp(56px, 5vw, 82px); }
+.page-section + .page-section { border-top: 1px solid var(--color-border); }
