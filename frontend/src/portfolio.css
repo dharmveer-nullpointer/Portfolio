@@ -239,3 +239,5 @@
 /* Portfolio sections */
 .page-section { padding-block: clamp(56px, 5vw, 82px); }
 .page-section + .page-section { border-top: 1px solid var(--color-border); }
+.section-heading, .stack-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.section-heading { margin-bottom: 34px; }
