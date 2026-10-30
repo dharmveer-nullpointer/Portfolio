@@ -249,3 +249,8 @@
   line-height: 1.18;
   letter-spacing: -.055em;
 }
+.page-section h2 span {
+  font: 500 .95rem var(--font-mono);
+  color: var(--color-primary);
+  letter-spacing: -.03em;
+}
