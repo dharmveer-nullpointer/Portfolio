@@ -256,3 +256,8 @@
 }
 .text-link { color: var(--color-primary); font-weight: 550; gap: 7px; font-size: .95rem; width: fit-content; }
 .text-link:hover, .project-links a:hover, .site-footer a:hover { color: #f8f5ff; }
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 1.7vw, 28px);
+}
