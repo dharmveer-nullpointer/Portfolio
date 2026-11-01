@@ -271,3 +271,13 @@
   transition: border-color .25s, transform .25s;
 }
 .project-card:hover { transform: translateY(-5px); border-color: #655583; }
+.project-art {
+  color: #cdaaff;
+  height: clamp(142px, 12vw, 190px);
+  display: grid;
+  place-items: center;
+  background: url('./assets/stars.svg') center / 65%,
+    radial-gradient(ellipse at 50% 100%, color-mix(in srgb, currentColor 29%, transparent), transparent 80%),
+    color-mix(in srgb, currentColor 10%, #0c0b16);
+  perspective: 400px;
+}
