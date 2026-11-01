@@ -281,3 +281,6 @@
     color-mix(in srgb, currentColor 10%, #0c0b16);
   perspective: 400px;
 }
+.project-art.room, .project-art.vault { color: #6ceac0; }
+.project-art.chart { color: #ffbd81; }
+.project-art.linux { color: #ff9adc; }
