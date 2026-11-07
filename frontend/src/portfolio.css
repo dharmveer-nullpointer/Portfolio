@@ -284,3 +284,9 @@
 .project-art.room, .project-art.vault { color: #6ceac0; }
 .project-art.chart { color: #ffbd81; }
 .project-art.linux { color: #ff9adc; }
+.project-art svg {
+  height: 53%;
+  filter: drop-shadow(0 6px #09081888) drop-shadow(0 12px 16px #09081855);
+  transform: rotateX(9deg) rotateY(-13deg);
+  transition: transform .36s;
+}
