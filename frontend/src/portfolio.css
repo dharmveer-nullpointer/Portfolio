@@ -290,3 +290,5 @@
   transform: rotateX(9deg) rotateY(-13deg);
   transition: transform .36s;
 }
+.project-card:hover .project-art svg { transform: translateY(-5px) rotateY(10deg); }
+.project-info { display: flex; flex-direction: column; flex: 1; padding: 26px; gap: 14px; }
