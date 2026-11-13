@@ -294,3 +294,4 @@
 .project-info { display: flex; flex-direction: column; flex: 1; padding: 26px; gap: 14px; }
 .project-info h3 { font-size: 1.42rem; line-height: 1.22; overflow-wrap: anywhere; }
 .project-info p { line-height: 1.7; color: var(--color-foreground-secondary); font-size: .96rem; }
+.project-info .project-tech { margin-top: auto; font: 500 .78rem/1.6 var(--font-mono); color: var(--color-muted-foreground); }
