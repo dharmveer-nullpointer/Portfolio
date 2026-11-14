@@ -295,3 +295,6 @@
 .project-info h3 { font-size: 1.42rem; line-height: 1.22; overflow-wrap: anywhere; }
 .project-info p { line-height: 1.7; color: var(--color-foreground-secondary); font-size: .96rem; }
 .project-info .project-tech { margin-top: auto; font: 500 .78rem/1.6 var(--font-mono); color: var(--color-muted-foreground); }
+.project-links { display: flex; gap: 20px; padding-top: 16px; border-top: 1px solid var(--color-border); margin-top: 4px; }
+.project-links:empty { display: none; }
+.project-links a { gap: 7px; color: var(--color-primary); font-size: .9rem; font-weight: 600; }
