@@ -301,3 +301,6 @@
 
 .stack-row { padding: 24px 0; border-top: 1px solid var(--color-border); }
 .stack-row:last-child { padding-bottom: 0; }
+.stack-row h3 { display: flex; align-items: center; gap: 15px; font-size: 1.32rem; letter-spacing: -.025em; }
+.stack-row svg { color: var(--color-primary); }
+.stack-row ul { display: flex; flex-wrap: wrap; gap: 10px; }
