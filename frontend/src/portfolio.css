@@ -304,3 +304,11 @@
 .stack-row h3 { display: flex; align-items: center; gap: 15px; font-size: 1.32rem; letter-spacing: -.025em; }
 .stack-row svg { color: var(--color-primary); }
 .stack-row ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.stack-row li {
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  border-radius: 7px;
+  font: 500 .82rem var(--font-mono);
+  padding: 10px 14px;
+  color: #d6d1e9;
+}
