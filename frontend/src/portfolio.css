@@ -322,3 +322,8 @@
   margin: 1.2rem 0;
   max-width: 63ch;
 }
+.contact { grid-template-columns: .85fr 1fr; align-items: start; }
+.contact .profiles { margin-top: 24px; }
+.contact form { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; justify-items: start; }
+.contact label { width: 100%; font-size: .92rem; font-weight: 500; }
+.contact label:last-of-type, .contact [role=status] { grid-column: 1 / -1; }
