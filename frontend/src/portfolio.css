@@ -327,3 +327,17 @@
 .contact form { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; justify-items: start; }
 .contact label { width: 100%; font-size: .92rem; font-weight: 500; }
 .contact label:last-of-type, .contact [role=status] { grid-column: 1 / -1; }
+.contact input, .contact textarea {
+  display: block;
+  margin-top: 8px;
+  padding: 13px 16px;
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  font-size: 1rem;
+  font-weight: 400;
+  width: 100%;
+  resize: vertical;
+}
+.contact [role=status]:empty { display: none; }
+.contact [role=status] a { color: var(--color-primary); text-decoration: underline; }
