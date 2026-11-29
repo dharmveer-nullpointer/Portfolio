@@ -341,3 +341,7 @@
 }
 .contact [role=status]:empty { display: none; }
 .contact [role=status] a { color: var(--color-primary); text-decoration: underline; }
+.site-footer { border-top: 1px solid var(--color-border); }
+.site-footer .shell { gap: 28px; padding-block: 30px; color: var(--color-muted-foreground); font-size: .9rem; }
+.site-footer a { gap: 6px; }
+.site-footer .profiles { margin-left: auto; }
