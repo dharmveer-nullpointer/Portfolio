@@ -1,169 +1,152 @@
-import { Suspense, useEffect, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, ContactShadows } from '@react-three/drei';
-import * as THREE from 'three';
+import { useEffect, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { OrbitControls } from '@react-three/drei'
+import { Matrix4, Vector3 } from 'three'
+import { LAB_NODES, STATIONS } from '../../data/labNodes'
+import LabNode from './LabNode'
+import LabEnvironment from './LabEnvironment'
+import Workstation from './Workstation'
 import {
-  LAB_NODES,
-  DEFAULT_CAMERA_POSITION,
-  DEFAULT_CAMERA_TARGET,
-} from '../../data/labNodes';
-import LabNode from './LabNode';
-import LabEnvironment from './LabEnvironment';
-import {
-  ClientDevicesModel,
-  ServerRackModel,
-  ApiGatewayModel,
-  DatabaseClusterModel,
-  CacheServerModel,
-  LoadBalancerModel,
-  NetworkHubModel,
-  MonitoringTerminalModel,
-  SecurityAuthModel,
-} from './LabStations';
+  ServerRackModel, ApiGatewayModel, DatabaseClusterModel, CacheServerModel,
+  LoadBalancerModel, NetworkHubModel, MonitoringTerminalModel, SecurityAuthModel,
+} from './LabStations'
 
-const STATION_RENDERERS = {
-  'client-nodes': ClientDevicesModel,
-  'server-racks': ServerRackModel,
-  'api-gateway': ApiGatewayModel,
-  'database-cluster': DatabaseClusterModel,
-  'cache-server': CacheServerModel,
-  'load-balancer': LoadBalancerModel,
-  'network-hub': NetworkHubModel,
-  'monitoring-terminal': MonitoringTerminalModel,
-  'security-auth': SecurityAuthModel,
-};
-
-function CameraRig({ selectedNodeId, resetNonce }) {
-  const { camera } = useThree();
-  const controlsRef = useRef(null);
-  const animatingRef = useRef(false);
-  const desiredPos = useRef(new THREE.Vector3(...DEFAULT_CAMERA_POSITION));
-  const desiredTarget = useRef(new THREE.Vector3(...DEFAULT_CAMERA_TARGET));
-
-  useEffect(() => {
-    const node = LAB_NODES.find((n) => n.id === selectedNodeId);
-    if (node) {
-      desiredTarget.current.set(node.position[0], 1.0, node.position[2]);
-      desiredPos.current.set(
-        node.position[0] + node.cameraOffset[0],
-        node.cameraOffset[1],
-        node.position[2] + node.cameraOffset[2]
-      );
-      animatingRef.current = true;
-    } else {
-      desiredTarget.current.set(...DEFAULT_CAMERA_TARGET);
-      desiredPos.current.set(...DEFAULT_CAMERA_POSITION);
-      animatingRef.current = true;
-    }
-  }, [selectedNodeId, resetNonce]);
-
-  useFrame((_, delta) => {
-    if (!controlsRef.current) return;
-    if (animatingRef.current) {
-      const step = Math.min(1, delta * 4.5);
-      camera.position.lerp(desiredPos.current, step);
-      controlsRef.current.target.lerp(desiredTarget.current, step);
-
-      if (
-        camera.position.distanceTo(desiredPos.current) < 0.05 &&
-        controlsRef.current.target.distanceTo(desiredTarget.current) < 0.05
-      ) {
-        animatingRef.current = false;
-      }
-    }
-    controlsRef.current.update();
-  });
-
-  return (
-    <OrbitControls
-      ref={controlsRef}
-      enableDamping
-      dampingFactor={0.06}
-      minDistance={3.5}
-      maxDistance={32}
-      maxPolarAngle={Math.PI * 0.46}
-      onStart={() => {
-        animatingRef.current = false;
-      }}
-    />
-  );
+const models = {
+  'server-racks': ServerRackModel, 'api-gateway': ApiGatewayModel,
+  'database-cluster': DatabaseClusterModel, 'cache-server': CacheServerModel,
+  'load-balancer': LoadBalancerModel, 'network-hub': NetworkHubModel,
+  'monitoring-terminal': MonitoringTerminalModel, 'security-auth': SecurityAuthModel,
 }
 
-const LabCanvas = ({
-  selectedNodeId,
-  onSelectNode,
-  resetNonce,
-  activeFlow,
-  flowActiveNodeId,
-  flowPhase,
-  onFlowStep,
-  onFlowComplete,
-}) => {
+function CameraRig({ desk, greeting, selected, reset, onFailure }) {
+  const { camera, size, gl } = useThree()
+  const controls = useRef(null)
+  const transition = useRef(null)
+  const aspect = size.width / size.height
+
+  useEffect(() => {
+    const canvas = gl.domElement
+    canvas.addEventListener('webglcontextlost', onFailure)
+    return () => canvas.removeEventListener('webglcontextlost', onFailure)
+  }, [gl, onFailure])
+
+  useEffect(() => {
+    const center = new Vector3()
+    const eye = new Vector3()
+    if (desk) {
+      center.set(greeting ? -.024 : 0, greeting ? 1.126 : .76, greeting ? .65 : .08)
+      if (greeting) eye.set(.76, .264, 1.618)
+      else eye.set(2.93, 1.27, 2.42)
+      eye.multiplyScalar(Math.max(1, (greeting ? 1.04 : 1.23) / aspect))
+    } else if (selected) {
+      const node = STATIONS[selected]
+      center.set(node.position[0], 1.06, node.position[2])
+      eye.set(...node.cameraOffset).multiplyScalar(Math.max(1, 1.06 / aspect))
+    } else {
+      center.set(0, .5, .94)
+      eye.set(2.1, 20, 16.1).setLength(Math.max(25.8, 32.5 / aspect))
+    }
+    eye.add(center)
+    if (!transition.current || transition.current.desk !== desk || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      camera.position.copy(eye)
+      controls.current.target.copy(center)
+    }
+    transition.current = { eye, center, desk, active:true }
+  }, [aspect, camera, desk, greeting, selected, reset])
+
+  useFrame((_, delta) => {
+    const t = transition.current
+    if (!t?.active || !controls.current) return
+    const alpha = 1 - Math.exp(-6 * delta)
+    camera.position.lerp(t.eye, alpha)
+    controls.current.target.lerp(t.center, alpha)
+    if (camera.position.distanceTo(t.eye) < .005) t.active = false
+    controls.current.update()
+  })
+  return <OrbitControls ref={controls} minDistance={desk ? .8 : 2.3} maxDistance={desk ? 7 : 72}
+    maxPolarAngle={Math.PI * .49} dampingFactor={.1}
+    onStart={() => { if (transition.current) transition.current.active = false }} />
+}
+
+// Keep DOM labels in the same React tree as the canvas, and project their anchors
+// after the camera moves. Each label stays keyboard accessible at any zoom.
+function ProjectLabels({ layer }) {
+  const { size } = useThree()
+  const previous = useRef(null)
+  const projection = new Matrix4()
+  const point = new Vector3()
+  useFrame(({camera}) => {
+    if (!layer.current) return
+    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    const last = previous.current
+    if (last?.element === layer.current && last.size === size && last.matrix.equals(projection)) return
+    previous.current = { element: layer.current, size, matrix: projection.clone() }
+    const placed = []
+    for (const el of layer.current.children) {
+      const [x,,z] = STATIONS[el.dataset.id].position
+      point.set(x, -.04, z + 1.35).applyMatrix4(projection)
+      const left = Math.round((1 + point.x) * size.width / 2)
+      const top = Math.round((1 - point.y) * size.height / 2)
+      const hidden = point.z > 1 || point.z < -1 || placed.some(p => Math.abs(p.x-left) < (size.width < 600 ? 77 : 108) && Math.abs(p.y-top) < (size.width < 600 ? 21 : 25))
+      el.toggleAttribute('hidden', hidden)
+      if (!hidden) {
+        el.style.setProperty('transform', 'translate(' + left + 'px,' + top + 'px) translate(-50%,-50%)')
+        placed.push({ x:left, y:top })
+      }
+    }
+  })
+  return null
+}
+
+function Scene(props) {
+  const { run, selected, onSelect, desk, greeting, activeId } = props
   return (
-    <div className="w-full h-full relative bg-background">
-      <Suspense
-        fallback={
-          <div className="w-full h-full flex items-center justify-center text-sm font-mono text-foreground-secondary">
-            Initializing 3D Engineering Lab...
-          </div>
-        }
-      >
-        <Canvas
-          dpr={[1, 1.75]}
-          camera={{ position: DEFAULT_CAMERA_POSITION, fov: 45, near: 0.1, far: 100 }}
-          onPointerMissed={() => onSelectNode(null)}
-        >
-          <color attach="background" args={['#D8D8D8']} />
-          <fog attach="fog" args={['#D8D8D8', 22, 56]} />
-
-          <ambientLight intensity={0.9} />
-          <hemisphereLight args={['#FFFFFF', '#ACACAC', 0.6]} />
-          <directionalLight position={[10, 16, 10]} intensity={1.4} color="#FFFFFF" />
-          <directionalLight position={[-10, 8, -10]} intensity={0.7} color="#E0E0E0" />
-          <pointLight position={[0, 5, 0]} intensity={1.2} color="#FFFFFF" distance={22} />
-
-          <LabEnvironment
-            activeFlow={activeFlow}
-            onFlowStep={onFlowStep}
-            onFlowComplete={onFlowComplete}
-          />
-
-          <ContactShadows
-            position={[0, 0.01, 0]}
-            opacity={0.35}
-            scale={32}
-            blur={1.8}
-            far={6}
-            resolution={512}
-            color="#0F172A"
-          />
-
-          {LAB_NODES.map((node) => {
-            const Renderer = STATION_RENDERERS[node.id] || ApiGatewayModel;
+    <>
+      <hemisphereLight args={['#fff1ff','#ad88da', 1.49]} />
+      <directionalLight position={[4,6,5]} intensity={2.15} castShadow={desk}
+        shadow-mapSize={[1024,1024]} shadow-normalBias={.002} shadow-bias={-.0002} shadow-radius={3}
+        shadow-camera-left={-1.85} shadow-camera-right={1.85} shadow-camera-top={1.9} shadow-camera-bottom={-1.6} color="#fff2de" />
+      <directionalLight position={[-4,4,-4]} intensity={3.1} color="#bda8ff" />
+      {desk ? (
+        <Workstation run={run} greeting={greeting} detail pixel={props.pixel} replay={props.replay} />
+      ) : (
+        <>
+          <LabEnvironment {...props} />
+          {LAB_NODES.map(node => {
+            const Model = models[node.id]
             return (
-              <LabNode
-                key={node.id}
-                node={node}
-                isSelected={selectedNodeId === node.id || flowActiveNodeId === node.id}
-                onSelect={onSelectNode}
-              >
-                {(active, accent) => (
-                  <Renderer
-                    active={active}
-                    accent={accent}
-                    isSending={Boolean(activeFlow)}
-                    flowPhase={flowPhase}
-                  />
-                )}
+              <LabNode key={node.id} node={node}
+                active={activeId === node.id || selected === node.id} onSelect={onSelect}>
+                {active => Model
+                  ? <Model active={active} accent={node.color} session={run.session} />
+                  : <group rotation={[0,.18,0]}><Workstation run={run} /></group>}
               </LabNode>
-            );
+            )
           })}
+        </>
+      )}
+      <CameraRig {...props} />
+      <ProjectLabels layer={props.layer} />
+    </>
+  )
+}
 
-          <CameraRig selectedNodeId={selectedNodeId} resetNonce={resetNonce} />
-        </Canvas>
-      </Suspense>
-    </div>
-  );
-};
-
-export default LabCanvas;
+export default function LabCanvas(props) {
+  const layer = useRef(null)
+  return (
+    <>
+      <Canvas dpr={[1, 1.65]} camera={{ position:[3,17,18], fov:34, near:.025, far:120 }}
+        shadows="percentage" gl={{ antialias:true, alpha:true }} onPointerMissed={props.onClear}>
+        <Scene {...props} layer={layer} />
+      </Canvas>
+      {!props.desk && !props.selected && props.labels && (
+        <div ref={layer} className="node-labels">
+          {LAB_NODES.map(node => (
+            <button key={node.id} data-id={node.id} className={'node-label' + (node.id === props.activeId ? ' active' : '')}
+              style={{'--node':node.color}} onClick={() => props.onSelect(node.id)}>{node.name}</button>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
