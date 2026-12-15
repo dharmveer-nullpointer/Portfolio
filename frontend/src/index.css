@@ -1,31 +1,48 @@
 @import "tailwindcss";
 
-/* ── Mono Signature Theme: desaturated "ash" (0% saturation, light) ── */
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+}
+
 @layer base {
   :root {
-    --background: 0 0% 84.5%; /* #D8D8D8 */
-    --foreground: 0 0% 5.5%; /* #0E0E0E */
-    --card: 0 0% 80.4%; /* #CDCDCD */
-    --card-foreground: 0 0% 5.5%; /* #0E0E0E */
-    --popover: 0 0% 80.4%; /* #CDCDCD */
-    --popover-foreground: 0 0% 5.5%; /* #0E0E0E */
-    --primary: 0 0% 5.5%; /* #0E0E0E */
-    --primary-foreground: 0 0% 84.5%; /* #D8D8D8 */
-    --secondary: 0 0% 75.9%; /* #C2C2C2 */
-    --secondary-foreground: 0 0% 5.5%; /* #0E0E0E */
-    --muted: 0 0% 80.4%; /* #CDCDCD */
-    --muted-foreground: 0 0% 32.2%; /* #525252 */
-    --accent: 0 0% 75.9%; /* #C2C2C2 */
-    --accent-foreground: 0 0% 5.5%; /* #0E0E0E */
-    --destructive: 0 0% 5.5%; /* #0E0E0E */
-    --destructive-foreground: 0 0% 84.5%; /* #D8D8D8 */
-    --border: 0 0% 67.5%; /* #ACACAC */
-    --input: 0 0% 67.5%; /* #ACACAC */
-    --ring: 0 0% 22.9%; /* #3A3A3A */
-    --border-strong: 0 0% 54.5%; /* #8B8B8B */
-    --foreground-secondary: 0 0% 22.9%; /* #3A3A3A */
-    --accent-signal: 13 70% 50%; /* #D94E28 */
-    --radius: 0px;
+    color-scheme: dark;
+    --background: 245 33% 6.5%;
+    --foreground: 250 40% 98%;
+    --card: 247 27% 10%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: 256 100% 81%;
+    --primary-foreground: 253 41% 12%;
+    --secondary: 247 23% 16%;
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: 249 14% 68%;
+    --accent: var(--primary);
+    --accent-foreground: var(--primary-foreground);
+    --destructive: 340 100% 78%;
+    --destructive-foreground: var(--primary-foreground);
+    --border: 249 19% 20%;
+    --input: 249 19% 25%;
+    --ring: 164 83% 72%;
+    --border-strong: 249 15% 39%;
+    --foreground-secondary: 250 17% 79%;
+    --accent-signal: 257 100% 88%;
+    --radius: 9px;
+    --nav-height: 80px;
   }
 }
 
@@ -53,16 +70,7 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
 
-  --radius-none: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  --radius-full: 0px;
-
-  --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
@@ -72,7 +80,6 @@
 *,
 *::before,
 *::after {
-  border-radius: 0px !important;
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--border)) hsl(var(--background));
 }
@@ -95,6 +102,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 1px);
 }
 
 body {
@@ -117,11 +125,24 @@ code, pre, .font-mono {
 }
 
 :focus-visible {
-  outline: 1px solid hsl(var(--ring));
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
-/* ── Components ── */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
+.mono-btn-outline, .mono-btn-primary, .mono-input, .mono-card {
+  border-radius: var(--radius);
+}
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: wait; }
+
 
 .mono-btn-primary {
   background: hsl(var(--primary));
@@ -133,7 +154,7 @@ code, pre, .font-mono {
 
 .mono-btn-primary:hover {
   background: hsl(var(--accent-signal));
-  color: #FFFFFF;
+  color: hsl(var(--primary-foreground));
   border-color: hsl(var(--accent-signal));
 }
 
@@ -211,7 +232,7 @@ code, pre, .font-mono {
   text-decoration-color: hsl(var(--accent-signal));
 }
 
-/* ── Monochrome Syntax Highlighting (highlight.js) ── */
+/* Code blocks */
 .hljs {
   background: transparent;
   color: hsl(var(--foreground));
