@@ -2,15 +2,14 @@ import { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { getAllPosts, getAllTags, formatDate } from '../utils/blog';
+import { getAllPosts, getAllTags, formatDate, formatTag } from '../utils/blog';
 import { useSEO } from '../utils/useSEO';
 
 const BlogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTag = searchParams.get('tag') || '';
+  const selectedTag = formatTag(searchParams.get('tag') || '');
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTag, setSelectedTag] = useState(initialTag);
 
   useSEO({
     title: 'Blog | Dharmveer Singh — Backend Developer',
@@ -37,18 +36,12 @@ const BlogPage = () => {
   }, [allPosts, searchQuery, selectedTag]);
 
   const handleTagClick = (tag) => {
-    if (selectedTag.toLowerCase() === tag.toLowerCase()) {
-      setSelectedTag('');
-      setSearchParams({});
-    } else {
-      setSelectedTag(tag);
-      setSearchParams({ tag });
-    }
+    const clear = !tag || selectedTag.toLowerCase() === tag.toLowerCase();
+    setSearchParams(clear ? {} : { tag });
   };
 
   const clearFilters = () => {
     setSearchQuery('');
-    setSelectedTag('');
     setSearchParams({});
   };
 
@@ -58,12 +51,12 @@ const BlogPage = () => {
 
       <main className="flex-1">
         {/* Header */}
-        <section className="border-b border-border">
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <section className="hero">
+          <div className="shell py-14 sm:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
               <div className="lg:col-span-8 flex flex-col gap-4">
                 <h1
-                  className="font-display font-extrabold tracking-tight"
+                  className="font-display font-bold tracking-tight"
                   style={{
                     fontSize: 'clamp(2.25rem, 5vw, 4.25rem)',
                     lineHeight: 1,
@@ -87,15 +80,16 @@ const BlogPage = () => {
 
         {/* Search & Filter Bar */}
         <section className="border-b border-border bg-card">
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5">
+          <div className="shell py-6 flex flex-col gap-5">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
               <div className="lg:col-span-6 relative">
                 <input
                   type="text"
+                  aria-label="Search posts"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search posts by title or keyword..."
-                  className="mono-input w-full px-4 py-2.5 pr-10 text-sm"
+                  className="mono-input w-full px-4 py-2.5 pr-16 text-sm"
                 />
                 {searchQuery && (
                   <button
@@ -113,7 +107,7 @@ const BlogPage = () => {
                 <button
                   type="button"
                   onClick={() => handleTagClick('')}
-                  className={`text-xs font-mono px-3 py-1.5 border transition-colors cursor-pointer ${
+                  className={`text-xs font-mono px-3 py-1.5 rounded-md border transition-colors cursor-pointer ${
                     !selectedTag
                       ? 'bg-primary text-primary-foreground border-primary'
                       : 'border-border text-foreground-secondary hover:border-border-strong hover:text-foreground bg-background'
@@ -129,7 +123,7 @@ const BlogPage = () => {
                       key={tag}
                       type="button"
                       onClick={() => handleTagClick(tag)}
-                      className={`text-xs font-mono px-3 py-1.5 border transition-colors cursor-pointer ${
+                      className={`text-xs font-mono px-3 py-1.5 rounded-md border transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-primary text-primary-foreground border-primary'
                           : 'border-border text-foreground-secondary hover:border-border-strong hover:text-foreground bg-background'
@@ -149,12 +143,12 @@ const BlogPage = () => {
                     Showing {filteredPosts.length} of {allPosts.length}
                   </span>
                   {searchQuery && (
-                    <span className="px-2 py-0.5 border border-border bg-background">
+                    <span className="px-2 py-0.5 rounded-md border border-border bg-background">
                       query: "{searchQuery}"
                     </span>
                   )}
                   {selectedTag && (
-                    <span className="px-2 py-0.5 border border-border bg-background">
+                    <span className="px-2 py-0.5 rounded-md border border-border bg-background">
                       tag: #{selectedTag}
                     </span>
                   )}
@@ -173,7 +167,7 @@ const BlogPage = () => {
 
         {/* Posts List */}
         <section>
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div className="shell py-12 sm:py-16">
             {filteredPosts.length === 0 ? (
               <div className="border border-border bg-card p-10 sm:p-14 flex flex-col items-start gap-4">
                 <h2 className="font-display text-xl font-bold text-foreground">
@@ -191,7 +185,7 @@ const BlogPage = () => {
                 </button>
               </div>
             ) : (
-              <div className="border border-border divide-y divide-border">
+              <div className="border border-border rounded-2xl overflow-hidden divide-y divide-border">
                 {filteredPosts.map((post) => (
                   <article
                     key={post.slug}
@@ -222,7 +216,7 @@ const BlogPage = () => {
                               key={tag}
                               type="button"
                               onClick={() => handleTagClick(tag)}
-                              className="px-2.5 py-1 text-xs font-mono border border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground cursor-pointer transition-colors"
+                              className="px-2.5 py-1 rounded-md text-xs font-mono border border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground cursor-pointer transition-colors"
                             >
                               #{tag}
                             </button>
