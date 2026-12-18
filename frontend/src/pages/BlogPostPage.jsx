@@ -22,7 +22,7 @@ const BlogPostPage = () => {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col">
         <Navbar />
-        <main className="flex-1 max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-24 flex flex-col items-start justify-center gap-6">
+        <main className="flex-1 shell py-24 flex flex-col items-start justify-center gap-6">
           <span className="font-mono text-xs bg-foreground text-background px-2.5 py-1">
             [404] NOT FOUND
           </span>
@@ -50,8 +50,8 @@ const BlogPostPage = () => {
 
       <main className="flex-1">
         {/* Article Header */}
-        <header className="border-b border-border">
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <header className="hero">
+          <div className="shell py-12 sm:py-16">
             <div className="mb-8">
               <Link to="/blog" className="mono-link text-xs font-mono">
                 Back to blog
@@ -69,7 +69,7 @@ const BlogPostPage = () => {
                     <Link
                       key={tag}
                       to={`/blog?tag=${encodeURIComponent(tag)}`}
-                      className="px-2 py-0.5 border border-border bg-card text-foreground-secondary hover:border-border-strong hover:text-foreground no-underline transition-colors"
+                      className="px-2 py-0.5 rounded-md border border-border bg-card text-foreground-secondary hover:border-border-strong hover:text-foreground no-underline transition-colors"
                     >
                       #{tag}
                     </Link>
@@ -79,7 +79,7 @@ const BlogPostPage = () => {
 
               <div className="lg:col-span-9 flex flex-col gap-5">
                 <h1
-                  className="font-display font-extrabold text-foreground tracking-tight"
+                  className="font-display font-bold text-foreground tracking-tight"
                   style={{
                     fontSize: 'clamp(2rem, 4.5vw, 3.75rem)',
                     lineHeight: 1.04,
@@ -100,13 +100,14 @@ const BlogPostPage = () => {
         </header>
 
         {/* Article Body */}
-        <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <section className="shell py-12 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="hidden lg:block lg:col-span-3" />
-            <article className="lg:col-span-9 max-w-3xl">
+            <article className="lg:col-span-9 min-w-0 max-w-3xl">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
+                  pre: ({ children }) => children,
                   code({ inline, className, children, ...props }) {
                     const match = /language-(\w+)/.exec(className || '');
                     const language = match ? match[1] : '';
