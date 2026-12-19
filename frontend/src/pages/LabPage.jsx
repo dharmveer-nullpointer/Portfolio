@@ -147,7 +147,7 @@ export default function LabPage() {
 
             {accessDenied && (
               <p role="alert" className="text-xs font-mono border-b-2 border-foreground text-foreground pb-1">
-                Access denied. Only ishika can enter the lab.
+                Access denied.
               </p>
             )}
 
