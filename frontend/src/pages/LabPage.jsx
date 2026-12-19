@@ -58,6 +58,9 @@ export default function LabPage() {
   const [help, setHelp] = useState(false)
   const [full, setFull] = useState(false)
   const [fullError, setFullError] = useState(false)
+  const [authorized, setAuthorized] = useState(false)
+  const [visitorName, setVisitorName] = useState('')
+  const [accessDenied, setAccessDenied] = useState(false)
   const desk = mode === 'desk'
   const diagram = mode === 'diagram'
   const step = run.trace.steps[run.index]
@@ -103,6 +106,63 @@ export default function LabPage() {
   const sceneProps = {
     selected, onSelect: select, run, progress: simulation.progress,
     activeId: run.state === 'ready' ? null : step.id,
+  }
+
+  function handleAccessSubmit(event) {
+    event.preventDefault()
+    if (visitorName.trim().toLowerCase() === 'ishika') {
+      setAuthorized(true)
+      setAccessDenied(false)
+    } else {
+      setAccessDenied(true)
+    }
+  }
+
+  if (!authorized) {
+    return (
+      <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
+        <div className="w-full max-w-md border border-border bg-card p-6 sm:p-8 flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+              Who are you?
+            </h1>
+            <p className="text-sm text-foreground-secondary">
+              Enter your name to access the Backend Lab.
+            </p>
+          </div>
+
+          <form onSubmit={handleAccessSubmit} className="flex flex-col gap-4">
+            <input
+              type="text"
+              value={visitorName}
+              onChange={(event) => {
+                setVisitorName(event.target.value)
+                if (accessDenied) setAccessDenied(false)
+              }}
+              placeholder="Enter your name"
+              autoFocus
+              required
+              className="mono-input px-4 py-3 text-sm w-full"
+            />
+
+            {accessDenied && (
+              <p role="alert" className="text-xs font-mono border-b-2 border-foreground text-foreground pb-1">
+                Access denied. Only ishika can enter the lab.
+              </p>
+            )}
+
+            <div className="flex items-center gap-3">
+              <button type="submit" className="mono-btn-primary px-5 py-2.5 text-sm cursor-pointer">
+                Enter Lab
+              </button>
+              <Link to="/" className="mono-btn-outline no-underline px-5 py-2.5 text-sm">
+                Back
+              </Link>
+            </div>
+          </form>
+        </div>
+      </main>
+    )
   }
 
   return (
