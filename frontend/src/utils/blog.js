@@ -1,5 +1,12 @@
 import { load } from 'js-yaml';
 
+// Apply the same labels to post metadata and older tag links.
+export function formatTag(tag) {
+  if (/^node\.?js$/i.test(tag)) return 'Node.js';
+  if (/^backend$/i.test(tag)) return 'Backend';
+  return tag;
+}
+
 // Load all markdown files from root content/blog, frontend/content/blog, and frontend/src/content/blog
 const modules = import.meta.glob(
   [
@@ -81,7 +88,7 @@ function parsePost(rawContent, slug) {
     title: metadata.title || titleFromSlug(slug),
     date: dateStr || new Date().toISOString().split('T')[0],
     description: metadata.description || '',
-    tags,
+    tags: [...new Set(tags.map(formatTag))],
     readingTime: `${readingTime} min read`,
     content,
   };
