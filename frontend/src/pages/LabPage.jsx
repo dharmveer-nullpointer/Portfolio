@@ -1,227 +1,159 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, RotateCcw, Maximize2, Minimize2, HelpCircle, Play } from 'lucide-react';
-import NodeInspector from '../components/ui/NodeInspector';
-import LabGuideModal from '../components/ui/LabGuideModal';
-import { LAB_NODES, REQUEST_FLOWS } from '../data/labNodes';
+import { Component, lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, Box, CircleHelp, Grid2X2, Hand, Keyboard, Maximize2, Minimize2, Network, RotateCcw, Tags } from 'lucide-react'
+import WebGL from 'three/addons/capabilities/WebGL.js'
+import { newSimulation, simulate } from '../data/simulation'
+import TracePanel from '../components/lab/TracePanel'
+import LabGuideModal from '../components/ui/LabGuideModal'
+import Lab2DFallback, { DeskFallback } from '../components/ui/Lab2DFallback'
+import portrait from '../assets/client-user.png'
+import './lab.css'
 
-const LabCanvas = lazy(() => import('../components/lab/LabCanvas'));
+const LabCanvas = lazy(() => import('../components/lab/LabCanvas'))
+const hasWebGL = WebGL.isWebGL2Available()
 
-const LabPage = () => {
-  const [selectedNodeId, setSelectedNodeId] = useState(null);
-  const [resetNonce, setResetNonce] = useState(0);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+class SceneBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() { this.props.onFailure() }
+  render() { return this.state.failed ? null : this.props.children }
+}
 
-  const [selectedFlowId, setSelectedFlowId] = useState(REQUEST_FLOWS[0].id);
-  const [activeFlow, setActiveFlow] = useState(null);
-  const [flowStep, setFlowStep] = useState(null); // { nodeId, phase }
-  const [lastCompletedFlow, setLastCompletedFlow] = useState(null);
-
-  const selectedNode = useMemo(
-    () => LAB_NODES.find((node) => node.id === selectedNodeId) || null,
-    [selectedNodeId]
-  );
-
-  const handleResetCamera = () => {
-    setSelectedNodeId(null);
-    setResetNonce((prev) => prev + 1);
-  };
-
-  const handleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-        setIsFullscreen(true);
-      } else {
-        await document.exitFullscreen();
-        setIsFullscreen(false);
-      }
-    } catch {
-      // Ignore fullscreen permission errors
+// One clock drives all three views. Only step changes need a React render.
+function useSimulation() {
+  const [run, dispatch] = useReducer(simulate, undefined, () => newSimulation())
+  const [speed, setSpeed] = useState(1)
+  const progress = useRef(0)
+  const act = useCallback((type, id) => {
+    if (type !== 'pause' && type !== 'play') progress.current = 0
+    dispatch({ type, id })
+  }, [])
+  useEffect(() => {
+    if (run.state !== 'running') return
+    let frame
+    let previous = performance.now()
+    function tick(now) {
+      progress.current += Math.min(100, now - previous) * speed / 1150
+      previous = now
+      if (progress.current >= 1) act('tick')
+      else frame = requestAnimationFrame(tick)
     }
-  };
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [run, speed, act])
+  return { run, act, speed, setSpeed, progress }
+}
 
-  const handleTriggerRequest = (e) => {
-    if (e) e.preventDefault();
-    const flow = REQUEST_FLOWS.find((f) => f.id === selectedFlowId);
-    if (!flow) return;
-    setLastCompletedFlow(null);
-    setFlowStep({ nodeId: 'client-nodes', phase: 'request' });
-    setActiveFlow({ ...flow, nonce: Date.now() });
-  };
+export default function LabPage() {
+  const simulation = useSimulation()
+  const { run } = simulation
+  const [webgl, setWebgl] = useState(hasWebGL)
+  const [mode, setMode] = useState(hasWebGL ? '3d' : 'diagram')
+  const [selected, setSelected] = useState(null)
+  const [reset, setReset] = useState(0)
+  const [labels, setLabels] = useState(true)
+  const [greeting, setGreeting] = useState(true)
+  const [pixel, setPixel] = useState(false)
+  const [replay, setReplay] = useState(0)
+  const [help, setHelp] = useState(false)
+  const [full, setFull] = useState(false)
+  const [fullError, setFullError] = useState(false)
+  const desk = mode === 'desk'
+  const diagram = mode === 'diagram'
+  const step = run.trace.steps[run.index]
 
-  const handleFlowStep = useCallback((nodeId, phase) => {
-    setFlowStep({ nodeId, phase });
-  }, []);
+  useEffect(() => {
+    const update = () => setFull(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', update)
+    return () => document.removeEventListener('fullscreenchange', update)
+  }, [])
 
-  const handleFlowComplete = useCallback(() => {
-    setActiveFlow((prev) => {
-      if (prev) setLastCompletedFlow(prev);
-      return null;
-    });
-    setFlowStep(null);
-  }, []);
+  async function fullscreen() {
+    try {
+      setFullError(false)
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch { setFullError(true) }
+  }
 
-  const currentFlowNode = useMemo(
-    () => (flowStep ? LAB_NODES.find((n) => n.id === flowStep.nodeId) : null),
-    [flowStep]
-  );
+  function changeMode(next) {
+    setMode(next)
+    setSelected(next === 'desk' ? 'client-nodes' : null)
+    setGreeting(run.state !== 'running' && run.state !== 'paused')
+    setReset(n => n + 1)
+  }
+  function select(id) {
+    if (id === 'client-nodes' && webgl && !diagram) changeMode('desk')
+    else {
+      if (desk) setMode(webgl ? '3d' : 'diagram')
+      setSelected(id)
+      setReset(n => n + 1)
+    }
+  }
+  function overview() { changeMode(diagram || !webgl ? 'diagram' : '3d') }
+  function handleRequest(type, id) {
+    if (type === 'play' || type === 'next') {
+      if (desk) setGreeting(false)
+      else if (selected) setSelected(null)
+    }
+    simulation.act(type, id)
+  }
+  function fallback() { setWebgl(false); changeMode('diagram') }
+
+  const sceneProps = {
+    selected, onSelect: select, run, progress: simulation.progress,
+    activeId: run.state === 'ready' ? null : step.id,
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
-      {/* Top Lab Bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-background/95 border-b border-border">
-        <div className="max-w-[1600px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              to="/"
-              className="mono-btn-outline no-underline px-3 py-1.5 text-xs inline-flex items-center gap-1.5"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Portfolio</span>
-            </Link>
-            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground">
-              3D Backend Engineering Lab
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleResetCamera}
-              className="mono-btn-outline px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Reset Camera</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleFullscreen}
-              aria-label="Toggle fullscreen"
-              className="hidden sm:inline-flex mono-btn-outline p-2 cursor-pointer"
-            >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              aria-label="Interaction guide"
-              className="mono-btn-outline p-2 cursor-pointer"
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
-          </div>
+    <main className="lab" onKeyDown={event => {
+      if (event.key === 'Escape' && !help && !full) overview()
+    }}>
+      <header className="lab-header">
+        <Link className="lab-back" to="/" aria-label="Back to portfolio"><ArrowLeft size={18} /></Link>
+        <span className="lab-title">Backend Lab</span>
+        <nav aria-label="Lab view">
+          <button aria-pressed={mode === '3d'} disabled={!webgl} onClick={() => changeMode('3d')}><Box size={17} />3D view</button>
+          <button aria-pressed={diagram} onClick={() => changeMode('diagram')}><Network size={17} />Diagram</button>
+          <button aria-pressed={desk} onClick={() => changeMode('desk')}><img src={portrait} alt="" />Ishika</button>
+        </nav>
+        <div className="lab-tools">
+          {document.fullscreenEnabled && <button className="icon-button" onClick={fullscreen} title="Toggle fullscreen" aria-label="Toggle fullscreen">{full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>}
+          <button className="icon-button" onClick={() => setHelp(true)} title="Interaction guide" aria-label="Interaction guide"><CircleHelp size={19} /></button>
         </div>
       </header>
-
-      {/* Request Flow Simulator Panel (Top-Left) */}
-      <div className="fixed top-20 left-4 z-30 w-[calc(100vw-2rem)] sm:w-80 bg-background/95 border border-border p-4 space-y-3">
-        <div className="flex items-center justify-between border-b border-border pb-2">
-          <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-            Request Flow
-          </span>
-          <span className="text-[11px] font-mono text-foreground-secondary">
-            {activeFlow ? (flowStep?.phase === 'response' ? 'Returning' : 'Routing') : 'Ready'}
-          </span>
-        </div>
-
-        <form onSubmit={handleTriggerRequest} className="flex gap-2">
-          <select
-            value={selectedFlowId}
-            onChange={(e) => setSelectedFlowId(e.target.value)}
-            aria-label="Select request endpoint"
-            className="mono-input flex-1 px-2.5 py-2 text-xs font-mono"
-          >
-            {REQUEST_FLOWS.map((flow) => (
-              <option key={flow.id} value={flow.id}>
-                {flow.label}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="submit"
-            className="mono-btn-primary px-3 py-2 text-xs inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>Send</span>
-          </button>
-        </form>
-
-        {activeFlow && currentFlowNode && (
-          <div className="border border-border bg-card p-2.5 text-xs font-mono space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">
-                {flowStep?.phase === 'response'
-                  ? 'Response ->'
-                  : flowStep?.phase === 'processing'
-                    ? 'Processing at:'
-                    : 'Request ->'}
-              </span>
-              <span className="text-foreground font-semibold">{currentFlowNode.name}</span>
-            </div>
+      <div className="lab-body">
+        <TracePanel {...simulation} act={handleRequest} selected={selected} onSelect={select} showMap={overview} />
+        <section className="lab-stage" aria-label="Lab visualization">
+          {diagram ? <Lab2DFallback {...sceneProps} /> : !webgl ? <DeskFallback run={run} /> :
+            <SceneBoundary onFailure={fallback}>
+              <Suspense fallback={<div className="lab-loading">Loading 3D lab…</div>}>
+                <LabCanvas {...sceneProps} desk={desk} reset={reset} greeting={greeting} pixel={pixel && desk} replay={replay}
+                  labels={labels} onFailure={fallback} onClear={() => { if (!desk) overview() }}/>
+              </Suspense>
+            </SceneBoundary>}
+          <div className="stage-top">
+            <span className="stage-name">
+              {selected ? <button onClick={overview}><ArrowLeft size={15} /> Overview</button> :
+                !webgl ? '2D view · WebGL unavailable' : diagram ? 'System diagram' : 'System overview'}
+            </span>
+            {!diagram && webgl && <div>
+              {desk && <button className="pixel-toggle" aria-pressed={pixel} onClick={() => setPixel(!pixel)}><Grid2X2 size={15} /> Pixel art</button>}
+              {!desk && <button className="icon-button" title="Station labels" aria-label="Station labels" aria-pressed={labels} onClick={() => setLabels(!labels)}><Tags size={17} /></button>}
+              <button className="icon-button" aria-label="Reset camera" title="Reset camera" onClick={() => setReset(n => n + 1)}><RotateCcw size={16} /></button>
+            </div>}
           </div>
-        )}
-
-        {!activeFlow && lastCompletedFlow && (
-          <div className="border border-border bg-card p-2.5 text-xs font-mono text-foreground">
-            {lastCompletedFlow.processedLabel}
-          </div>
-        )}
-      </div>
-
-      {/* 3D Canvas */}
-      <div className="fixed inset-0 pt-16 z-0">
-        <Suspense
-          fallback={
-            <div className="w-full h-full flex items-center justify-center text-sm font-mono text-foreground-secondary">
-              Loading 3D Backend Engineering Lab...
+          {fullError && <p role="alert">Fullscreen unavailable</p>}
+          {desk && webgl && (
+            <div className="desk-actions">
+              <button aria-pressed={greeting} onClick={() => { setGreeting(true); setReplay(n => n + 1) }}><Hand size={16} /> Say hello</button>
+              <button aria-pressed={!greeting} onClick={() => setGreeting(false)}><Keyboard size={17} /> At work</button>
             </div>
-          }
-        >
-          <LabCanvas
-            selectedNodeId={selectedNodeId}
-            onSelectNode={setSelectedNodeId}
-            resetNonce={resetNonce}
-            activeFlow={activeFlow}
-            flowActiveNodeId={flowStep?.nodeId || null}
-            flowPhase={flowStep?.phase || null}
-            onFlowStep={handleFlowStep}
-            onFlowComplete={handleFlowComplete}
-          />
-        </Suspense>
+          )}
+          {!desk && <div className="stage-tip">{diagram ? 'Select a station to inspect it' : 'Drag to orbit  ·  Scroll to zoom  ·  Select a station'}</div>}
+        </section>
       </div>
-
-      {/* Station Inspector */}
-      <NodeInspector node={selectedNode} onClose={() => setSelectedNodeId(null)} />
-
-      {/* Bottom Station Dock */}
-      <div className="fixed bottom-4 left-4 right-4 z-20 pointer-events-none flex justify-center">
-        <div className="pointer-events-auto border border-border bg-background/95 p-1.5 flex items-center gap-1.5 overflow-x-auto max-w-full">
-          {LAB_NODES.map((node) => {
-            const active = selectedNodeId === node.id || flowStep?.nodeId === node.id;
-            return (
-              <button
-                key={node.id}
-                type="button"
-                onClick={() => setSelectedNodeId(active ? null : node.id)}
-                className={`px-3 py-1.5 text-xs font-mono whitespace-nowrap cursor-pointer ${
-                  active ? 'mono-btn-primary' : 'mono-btn-outline'
-                }`}
-              >
-                {node.name}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <LabGuideModal open={helpOpen} onClose={() => setHelpOpen(false)} />
-    </div>
-  );
-};
-
-export default LabPage;
+      {help && <LabGuideModal onClose={() => setHelp(false)} />}
+    </main>
+  )
+}
